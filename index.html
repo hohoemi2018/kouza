@@ -31,6 +31,7 @@ h2{font-size:20px;font-weight:900;line-height:1.4;text-wrap:pretty}
 header{max-width:760px;margin:0 auto;padding:16px max(4vw,16px) 0;font-weight:700;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 header a{color:var(--mute);font-size:14px}
 main{max-width:760px;margin:0 auto;padding:14px max(4vw,16px) 130px}
+.ptitle{font-size:clamp(24px,6vw,30px);font-weight:900;color:var(--pri);letter-spacing:.04em;line-height:1.35;margin:2px 0 16px}
 .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;list-style:none;margin:0 0 22px;padding:0;font-size:13px;font-weight:700;color:var(--mute)}
 .steps li{border-top:6px solid var(--line);padding-top:6px;border-radius:3px}
 .steps .on{border-color:var(--pri);color:var(--ink)}
@@ -211,7 +212,7 @@ const field = (f, req) => { const e = errs[f.k] || '', v = st.person[f.k] || '';
 
 /* ---- 画面 ---- */
 function head(title, lead) {
-  return `<ol class="steps" aria-label="お申込みの流れ">${STEPS.map((s, i) => `<li class="${i <= st.step ? 'on' : ''}"${i === st.step ? ' aria-current="step"' : ''}>${s}</li>`).join('')}</ol>
+  return `<p class="ptitle">講座のお申込み</p><ol class="steps" aria-label="お申込みの流れ">${STEPS.map((s, i) => `<li class="${i <= st.step ? 'on' : ''}"${i === st.step ? ' aria-current="step"' : ''}>${s}</li>`).join('')}</ol>
   <h1 tabindex="-1">${title}</h1><p class="lead">${lead}</p>${note ? `<div class="alert" role="alert">${esc(note)}</div>` : ''}`;
 }
 const fset = (k, legend, req, body, multi, help) => { const e = errs[k] || ''; return `<fieldset role="${multi ? 'group' : 'radiogroup'}" class="${e ? 'bad' : ''}" data-err="${esc(k)}"><legend>${esc(legend)}${need(req)}</legend>${help ? `<small>${esc(help)}</small>` : ''}${body}<p class="e">${esc(e)}</p></fieldset>`; };
