@@ -93,6 +93,10 @@ dd{margin:0;white-space:pre-line;overflow-wrap:anywhere}
 .lbtn{display:flex;align-items:center;justify-content:center;gap:10px;min-height:60px;padding:10px 20px;border-radius:999px;background:var(--lg);color:var(--lgInk);font-weight:900;font-size:18px;text-decoration:none;text-align:center;line-height:1.4}
 .lbtn i{font-style:normal;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--lgInk);color:#0A8A3C;font-size:16px;flex:none}
 .small{font-size:14px;color:var(--mute);white-space:pre-line}
+.qr{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center;background:var(--soft);border-radius:16px;padding:14px}
+.qr img{width:150px;height:150px;image-rendering:pixelated;background:#fff;border-radius:10px;display:block}
+.qr b{display:block;font-size:17px;margin-bottom:4px}
+@media(max-width:420px){.qr{grid-template-columns:1fr;justify-items:center;text-align:center}}
 .pcard{border:3px solid var(--pri)}.bank{border-top:1.5px solid var(--line);padding-top:12px}.bank h3{font-size:17px;font-weight:900;margin-bottom:4px}.bank p{white-space:pre-line;overflow-wrap:anywhere}.pcard .in{gap:12px}.feeline{font-size:20px;font-weight:900}
 .pbtn{display:flex;align-items:center;justify-content:center;min-height:60px;padding:10px 20px;border-radius:999px;background:var(--pri);color:var(--priInk);font-weight:900;font-size:18px;text-decoration:none}
 .msg{white-space:pre-line}
@@ -308,9 +312,25 @@ async function send() {
 
 /* ---- 申込みのあと：LINEのボタン ---- */
 const msgUrl = (id, w) => 'https://line.me/R/oaMessage/' + id + '/?' + encodeURIComponent(w);
+// スマホ・タブレットではLINEのボタン、パソコンではスマホで読み取るQRコードを出す（パソコンのLINEは、このボタンを開けないため）
+const phone = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+function drawQrs() {
+  const imgs = main.querySelectorAll('img[data-qr]');
+  if (!imgs.length) return;
+  const go = () => imgs.forEach(im => {
+    try { const q = qrcode(0, 'M'); q.addData(im.dataset.qr); q.make(); im.src = q.createDataURL(6, 2); }
+    catch (e) { im.remove(); }
+  });
+  if (window.qrcode) return go();
+  const s = document.createElement('script');
+  s.src = 'https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js';
+  s.onload = go; s.onerror = () => imgs.forEach(im => im.remove());
+  document.head.appendChild(s);
+}
 function finish(r) {
   const L = data.line, other = L.other && r.lineReg === L.other.name, yet = r.lineReg === NOT_YET, noLine = r.lineReg === NO_LINE;
   const word = esc(r.word), id = esc(other ? L.other.id : L.id), tgt = ' target="_blank" rel="noopener"', ltgt = CONF.demo ? tgt : '';
+  const sendUrl = msgUrl(other ? L.other.id : L.id, r.word);
   const pp = /(^|\.)paypal\.(me|com)$/i.test((() => { try { return new URL(r.payUrl).hostname; } catch (e) { return ''; } })());
   const pay = r.payUrl || r.bank ? `<section class="card pcard"><div class="in"><h2>${noLine ? '' : 'つぎに、'}参加費のお支払い</h2><p class="feeline">${esc(r.fee)}</p>
   ${r.payUrl ? `<a class="pbtn" href="${esc(r.payUrl)}"${tgt}>${pp ? 'PayPalでお支払い' : 'お支払いページを開く'}</a>
@@ -320,15 +340,20 @@ function finish(r) {
     ? `<section class="card"><div class="in"><h2>ご連絡はメールでお送りします</h2><p>${r.next ? '次の日程のお知らせ' : 'Zoomのご案内など'}は、<b>${esc(r.email)}</b> にお送りします。</p><p class="small">メールが届かないときは、迷惑メールのフォルダもご確認ください。</p></div></section>`
     : `<section class="card lcard"><div class="in"><h2>${pay ? 'まず、' : 'さいごに、'}${yet ? `LINEに登録して「${word}」と送ってください` : `LINEで「${word}」と送ってください`}</h2>
   <p>${r.next ? '次の日程のお知らせ' : 'Zoomのご案内など'}は、${esc(other ? L.other.name : L.name)}のLINEでお送りします。</p>
-  ${yet && L.url ? `<a class="lbtn" href="${esc(L.url)}"${ltgt}><i>1</i>${esc(L.name)}のLINEに登録する</a>` : ''}
-  <a class="lbtn" href="${esc(msgUrl(other ? L.other.id : L.id, r.word))}"${ltgt}>${yet ? '<i>2</i>' : ''}「${word}」と送る</a>
-  <p class="small">ボタンを押すとLINEが開き、「${word}」の文字が入った画面になります。そのまま送信してください。\nうまく開かないときは、LINEで「${id}」を検索して${yet ? '友だち追加し、' : ''}「${word}」とメッセージを送ってください。</p></div></section>`;
+  ${phone ? `${yet && L.url ? `<a class="lbtn" href="${esc(L.url)}"${ltgt}><i>1</i>${esc(L.name)}のLINEに登録する</a>` : ''}
+  <a class="lbtn" href="${esc(sendUrl)}"${ltgt}>${yet ? '<i>2</i>' : ''}「${word}」と送る</a>
+  <p class="small">ボタンを押すとLINEが開き、「${word}」の文字が入った画面になります。そのまま送信してください。\nうまく開かないときは、LINEで「${id}」を検索して${yet ? '友だち追加し、' : ''}「${word}」とメッセージを送ってください。</p>`
+  : `<p><b>パソコンからのお申込みですね。</b>LINEはスマホで開きます。スマホのカメラで、下のQRコードを読み取ってください。</p>
+  ${yet && L.url ? `<div class="qr"><img data-qr="${esc(L.url)}" alt="${esc(L.name)}のLINEに登録するQRコード"><div><b>① ${esc(L.name)}のLINEに登録</b><p class="small">読み取ると、LINEの友だち追加の画面が開きます。</p></div></div>` : ''}
+  <div class="qr"><img data-qr="${esc(sendUrl)}" alt="LINEで「${word}」と送るQRコード"><div><b>${yet ? '② ' : ''}「${word}」と送る</b><p class="small">読み取るとLINEが開き、「${word}」の文字が入った画面になります。そのまま送信してください。</p></div></div>
+  <p class="small">QRコードが読み取れないときは、スマホのLINEで「${id}」を検索して${yet ? '友だち追加し、' : ''}「${word}」とメッセージを送ってください。</p>`}</div></section>`;
   $('bar').hidden = true;
   main.innerHTML = `<div class="done"><h1 tabindex="-1">お申込みを受け付けました</h1><p>受付番号</p><b>${esc(r.receipt)}</b></div>
   ${contact}${pay}
   <section class="card"><div class="in"><dl><dt>講座</dt><dd><b>${esc(r.course)}</b></dd><dt>日時</dt><dd>${esc(r.session)}</dd>${r.fee ? `<dt>参加費</dt><dd>${esc(r.fee)}</dd>` : ''}${noLine ? `<dt>メールアドレス</dt><dd>${esc(r.email)}</dd>` : `<dt>LINEのお名前</dt><dd>${esc(r.lineName)}</dd>`}</dl></div></section>
   <section class="card"><div class="in"><p class="msg">${esc(data.doneMessage)}</p><button class="btn" type="button" id="again">はじめの画面へもどる</button></div></section>`;
   scrollTo(0, 0); main.querySelector('h1').focus({ preventScroll: true });
+  drawQrs();
   $('again').onclick = () => { try { sessionStorage.removeItem(DONE); } catch (e) { } st = fresh(); load(); };
 }
 
