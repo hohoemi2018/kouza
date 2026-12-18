@@ -304,10 +304,9 @@ function cleanPerson_(p) {
     if (!o[k]) throw userError_('「' + k + '」を入力してください。', 'PERSON');
   });
   if (lineOptions_().indexOf(o['LINEの登録']) < 0) throw userError_('LINEの登録について、どれか1つを選んでください。', 'PERSON');
-  if (o['LINEの登録'] === NO_LINE) {
-    o['LINEのお名前'] = '';
-    if (!o['メールアドレス']) throw userError_('LINEを使わない方は、ご連絡のためにメールアドレスを入力してください。', 'PERSON');
-  } else if (!o['LINEのお名前']) throw userError_('「LINEのお名前」を入力してください。', 'PERSON');
+  if (o['LINEの登録'] === NO_LINE) o['LINEのお名前'] = '';
+  else if (!o['LINEのお名前']) throw userError_('「LINEのお名前」を入力してください。', 'PERSON');
+  if (!o['メールアドレス']) throw userError_('「メールアドレス」を入力してください。', 'PERSON');
   if (o['メールアドレス'] && !/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(o['メールアドレス'])) throw userError_('メールアドレスをご確認ください。', 'PERSON');
   return o;
 }

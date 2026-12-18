@@ -142,6 +142,7 @@ with sync_playwright() as p:
     ins.nth(0).fill('ほほえみ 花子'); ins.nth(1).fill('ほほえみ はなこ')
     page.click('button[data-line="発達支援ほほえみ"]'); page.wait_for_timeout(150)
     page.locator('#form input').nth(2).fill('はなこ')
+    page.fill('#p-email', 'hanako@example.com')
     f = page.locator('#form .f')
     mark_union(page, [f.nth(0), f.nth(1)], '1')
     mark(page, page.locator('fieldset').filter(has=page.locator('button[data-line]')), '2')

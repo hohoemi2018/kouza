@@ -37,7 +37,7 @@ def section(id_, k, icon, title, sub, body):
 
 moushikomi = (
     step(1, f'日にちを えらぶ {mk(1)}<br>→「つぎへ」{mk(2)}', '', img('m1_erabu', '日にちのボタンと「つぎへ」に印をつけた画面', 'phone')) + ARROW
-    + step(2, f'お名前・ふりがな {mk(1)}<br>LINEの登録 {mk(2)} をえらぶ', 'LINEのお名前も入れます（LINEのプロフィールのお名前のまま）', img('m2_ireru', 'お名前・ふりがなとLINEの登録に印をつけた画面')) + ARROW
+    + step(2, f'お名前・ふりがな {mk(1)}<br>LINEの登録 {mk(2)} をえらぶ', 'LINEのお名前・<b>メールアドレス</b>も入れます（どちらも必須）', img('m2_ireru', 'お名前・ふりがなとLINEの登録に印をつけた画面')) + ARROW
     + step(3, f'質問に答えて {mk(3)}<br>→「確認へ」{mk(4)}', '', img('m3_shitsumon', '質問の答えと「確認へ」に印をつけた画面', 'phone')) + ARROW
     + step(4, f'内容を見て「申込む」{mk(5)}', 'まちがいは「なおす」で直せます', img('m4_kakunin', '「申込む」に印をつけた画面', 'phone')) + ARROW
     + step(5, '受付番号を 📸 スクショ', 'この画面が出たら、お申込みは完了です', img('m5_uketsuke', '受付番号の出た完了画面'))

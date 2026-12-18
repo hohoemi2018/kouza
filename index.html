@@ -242,7 +242,7 @@ const views = [
   ${fset('lineReg', 'LINEに登録済みですか？', true, data.lineOptions.map(o => opt(st.person.lineReg === o, `data-line="${esc(o)}"`, lineLabel(o, course(st.courseId)))).join(''))}
   ${noLine ? '' : field(LINE_NAME, 1)}
   ${qHtml()}
-  ${field({ k: 'email', t: 'メールアドレス', h: noLine ? 'ご連絡はこのメールアドレスにお送りします。' : 'LINEで連絡がつかないときだけ使います。', ac: 'email', type: 'email', max: 200 }, noLine)}
+  ${field({ k: 'email', t: 'メールアドレス', h: noLine ? 'ご連絡はこのメールアドレスにお送りします。' : 'LINEで連絡がつかないときに使います。', ac: 'email', type: 'email', max: 200 }, 1)}
   <div class="hp" aria-hidden="true"><label>ホームページ<input id="website" tabindex="-1" autocomplete="off"></label></div></div></form>`; },
 
   () => {
@@ -279,8 +279,9 @@ function checkPerson() {
   const p = st.person, e = {};
   ['name', 'kana', 'lineName', 'email'].forEach(k => p[k] = tidy(k, p[k]));
   PERSON.forEach(f => { if (!p[f.k]) e[f.k] = '入力してください。'; });
-  if (p.lineReg === NO_LINE) { p.lineName = ''; if (!p.email) e.email = 'LINEを使わない方は、ご連絡のためにメールアドレスを入れてください。'; }
+  if (p.lineReg === NO_LINE) p.lineName = '';
   else if (!p.lineName) e.lineName = '入力してください。';
+  if (!p.email) e.email = '入力してください。';
   if (!e.kana && !/^[ぁ-ゖー・\s]+$/.test(p.kana)) e.kana = 'ひらがなで入力してください。';
   if (!data.lineOptions.includes(p.lineReg)) e.lineReg = 'どれか1つを選んでください。';
   if (p.email && !/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(p.email)) e.email = 'メールアドレスの形をご確認ください。';
