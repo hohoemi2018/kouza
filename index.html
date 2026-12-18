@@ -95,6 +95,8 @@ dd{margin:0;white-space:pre-line;overflow-wrap:anywhere}
 .small{font-size:14px;color:var(--mute);white-space:pre-line}
 .mine{border:2px solid var(--pri)}.mine .in{gap:12px;padding:14px 18px 16px}
 .sub{font-size:18px;font-weight:900;margin:22px 0 10px}
+.acts{display:grid;gap:10px}.btn.lite{min-height:46px;font-size:14px;color:var(--mute);white-space:normal}.btn.lite.warn{border-color:var(--err);color:var(--err);background:var(--errbg)}
+.ok{background:var(--g0);color:var(--t0);font-weight:700;border-radius:14px;padding:12px 16px;margin-bottom:14px}
 .cancel{background:var(--errbg);color:var(--err);font-weight:700;border-radius:12px;padding:10px 14px}
 .qr{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center;background:var(--soft);border-radius:16px;padding:14px}
 .qr img{width:150px;height:150px;image-rendering:pixelated;background:#fff;border-radius:10px;display:block}
@@ -269,6 +271,7 @@ main.addEventListener('click', ev => {
   if (d.go) return go(+d.go);
   if ('mine' in d) return showCheck();
   if ('hist' in d) { const x = hist()[+d.hist]; return x ? finish(x, true) : showCheck(); }
+  if ('forget' in d) return forget(b);
   let sel;
   if (d.ses) { st.courseId = d.c; st.sessionId = d.ses; note = ''; sel = `[data-ses="${CSS.escape(d.ses)}"][data-c="${CSS.escape(d.c)}"]`; }
   else if (d.line) { st.person.lineReg = d.line; delete errs.lineReg; sel = `[data-line="${CSS.escape(d.line)}"]`; }
@@ -381,13 +384,24 @@ function finish(r, fromCheck) {
 }
 
 /* ---- お申込み内容の確認（?kakunin=1、または kakunin/ から） ---- */
+function forget(b) {
+  const no = b.dataset.forget;
+  if (b.dataset.armed !== '1') {
+    b.dataset.armed = '1'; b.classList.add('warn'); b.textContent = 'もう一度押すと、一覧から消えます（お申込みは取り消されません）';
+    setTimeout(() => { if (b.isConnected) { b.dataset.armed = ''; b.classList.remove('warn'); b.textContent = 'この記録を一覧から消す'; } }, 5000);
+    return;
+  }
+  try { localStorage.setItem(HIST, JSON.stringify(hist().filter(x => x.receipt !== no))); } catch (e) { }
+  try { const dn = JSON.parse(sessionStorage.getItem(DONE)); if (dn && dn.receipt === no) sessionStorage.removeItem(DONE); } catch (e) { }
+  showCheck('受付番号 ' + no + ' を、この' + DEVICE + 'の一覧から消しました。お申込みそのものは取り消されていません。');
+}
 const cleanUrl = () => { try { const u = new URL(location.href); if (u.searchParams.has('kakunin')) { u.searchParams.delete('kakunin'); history.replaceState(null, '', u.pathname + u.search + u.hash); } } catch (e) { } };
 function toForm() { try { sessionStorage.removeItem(DONE); } catch (e) { } cleanUrl(); st = fresh(); load(); }
-function showCheck() {
+function showCheck(msg) {
   $('bar').hidden = true;
   const list = hist();
-  main.innerHTML = `<h1 tabindex="-1">お申込み内容の確認</h1><p class="lead">お申込みのあとの画面（LINEの案内・お支払いの方法）を、もう一度見られます。</p>
-  ${list.length ? `<h2 class="sub">この${DEVICE}でお申込みした講座</h2>` + list.map((d, i) => `<section class="card"><div class="in"><dl><dt>受付番号</dt><dd>${esc(d.receipt)}</dd><dt>講座</dt><dd><b>${esc(d.course)}</b></dd><dt>日時</dt><dd>${esc(d.session)}</dd></dl><button class="btn pri" type="button" data-hist="${i}">この申込みの案内を見る</button></div></section>`).join('')
+  main.innerHTML = `<h1 tabindex="-1">お申込み内容の確認</h1><p class="lead">お申込みのあとの画面（LINEの案内・お支払いの方法）を、もう一度見られます。</p>${msg ? `<p class="ok" role="status">${esc(msg)}</p>` : ''}
+  ${list.length ? `<h2 class="sub">この${DEVICE}でお申込みした講座</h2>` + list.map((d, i) => `<section class="card"><div class="in"><dl><dt>受付番号</dt><dd>${esc(d.receipt)}</dd><dt>講座</dt><dd><b>${esc(d.course)}</b></dd><dt>日時</dt><dd>${esc(d.session)}</dd></dl><div class="acts"><button class="btn pri" type="button" data-hist="${i}">この申込みの案内を見る</button><button class="btn lite" type="button" data-forget="${esc(d.receipt)}">この記録を一覧から消す</button></div></div></section>`).join('')
     : `<section class="card"><div class="in"><p>この${DEVICE}には、お申込みの記録が残っていません。\n下の「受付番号でさがす」で探せます。</p></div></section>`}
   <h2 class="sub">受付番号でさがす</h2>
   <form class="card" id="chk" novalidate><div class="in">
