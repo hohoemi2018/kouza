@@ -120,7 +120,7 @@ footer a{color:inherit}
   <p class="lead">講座と日時を読み込んでいます。</p>
   <div class="load"><i></i><i></i></div>
 </main>
-<footer id="otoiawase">お問い合わせ　発達支援ほほえみ　安部知世<br>電話 <a href="tel:08052438873">080-5243-8873</a>　メール <a href="mailto:hohoemi2018@gmail.com">hohoemi2018@gmail.com</a><br>LINE @hohoemi　ホームページ <a href="https://www.hohoemi-care.com/">hohoemi-care.com</a><br><a href="./?kakunin=1">お申込み内容の確認はこちら</a></footer>
+<footer id="otoiawase">お問い合わせ　発達支援ほほえみ　安部知世<br>電話 <a href="tel:08052438873">080-5243-8873</a>　メール <a href="mailto:hohoemi2018@gmail.com">hohoemi2018@gmail.com</a><br>LINE @hohoemi　ホームページ <a href="https://www.hohoemi-care.com/">hohoemi-care.com</a><br><a href="./?kakunin=1">お申込み内容の確認はこちら</a>　<a href="./tsukaikata/">使い方ガイド</a></footer>
 <div class="bar" id="bar" hidden><div><button class="btn" id="back" type="button">もどる</button><button class="btn pri" id="next" type="button">つぎへ</button></div></div>
 <noscript>この画面を使うには、ブラウザのJavaScriptをオンにしてください。</noscript>
 <script src="config.js"></script>
@@ -396,6 +396,7 @@ function showCheck() {
   <div class="f"><label for="c-kana">ふりがな</label><input id="c-kana" autocomplete="off" maxlength="80" placeholder="例：ほほえみ はなこ"><small>お申込みのときに入れた、お名前のふりがな</small></div>
   <p class="e" id="c-err" role="alert"></p>
   <button class="btn pri" type="submit">さがす</button></div></form>
+  <p class="small" style="margin-bottom:14px">わからないときは <a href="./tsukaikata/#kakunin">使い方ガイド</a> をご覧ください。</p>
   <button class="btn" type="button" id="again">講座の申込みの画面へ</button>`;
   $('again').onclick = toForm;
   $('chk').onsubmit = ev => { ev.preventDefault(); lookUp(); };

@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>使い方ガイド｜講座のお申込み｜発達支援ほほえみ</title>
+<meta name="description" content="講座のお申込みのしかた、LINEへの送り方、お支払い、お申込み内容の確認のしかたをご案内します。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="使い方ガイド｜講座のお申込み｜発達支援ほほえみ">
+<meta property="og:description" content="知りたいことのボタンを押すと、説明が開きます。">
+<meta property="og:locale" content="ja_JP">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+/* 色と文字は「講座のお申込み」とそろえています */
+:root{color-scheme:light dark;--bg:light-dark(#F8F2E7,#1D1915);--card:light-dark(#FFFDF8,#28221D);--ink:light-dark(#4A3628,#F2E7DA);--mute:light-dark(#76655A,#C2B2A2);--line:light-dark(#E6D9C4,#41372E);--pri:light-dark(#7A4E37,#E3AE8A);--priInk:light-dark(#FFFFFF,#2A1C12);--soft:light-dark(#F2E8D8,#332B24);--sh:0 1px 2px rgba(90,60,30,.08),0 8px 22px rgba(90,60,30,.08);
+--g0:light-dark(#D5EFE6,#1F4A3E);--t0:light-dark(#1E6A54,#BFEBDC);--g1:light-dark(#FBE7AE,#4E4018);--t1:light-dark(#765609,#F6DE9A);--g2:light-dark(#E6DDF7,#3A3058);--t2:light-dark(#55408D,#DACDF7);--g3:light-dark(#F8D9D2,#55302A);--t3:light-dark(#943E30,#F5C9BF);--g4:light-dark(#D9E7F6,#22364E);--t4:light-dark(#2B5FA8,#C3DAF5);
+--lg:#06C755;--lgInk:#FFFFFF}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 "Zen Maru Gothic","Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic",sans-serif;font-weight:500;overflow-x:clip;word-break:auto-phrase}
+button{font:inherit;color:inherit;cursor:pointer}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--t4);outline-offset:2px}
+h1,h2,h3,p,ol,ul{margin:0}
+h1{font-size:clamp(26px,6.4vw,36px);font-weight:900;line-height:1.3;text-wrap:balance}
+header{max-width:760px;margin:0 auto;padding:16px max(4vw,16px) 0;font-weight:700;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header a{color:var(--mute);font-size:14px}
+main{max-width:760px;margin:0 auto;padding:18px max(4vw,16px) 40px}
+.lead{color:var(--mute);margin:8px 0 22px}
+.item{background:var(--card);border-radius:20px;box-shadow:var(--sh);overflow:clip;margin-bottom:14px}
+.item h2{font-size:inherit}
+.open{width:100%;display:flex;align-items:center;gap:14px;min-height:76px;padding:14px 18px;border:0;background:var(--card);text-align:left;font-size:18px;font-weight:900;line-height:1.45}
+.open .ic{flex:none;display:grid;place-items:center;width:46px;height:46px;border-radius:14px;background:var(--g);color:var(--t);font-size:22px}
+.open .tx{flex:1;display:grid}
+.open .tx small{font-size:14px;font-weight:700;color:var(--mute)}
+.open .ar{flex:none;width:30px;height:30px;border-radius:50%;background:var(--soft);display:grid;place-items:center;font-size:14px;transition:transform .2s}
+.open[aria-expanded=true]{background:var(--g)}
+.open[aria-expanded=true] .ar{transform:rotate(180deg);background:var(--card)}
+.k0{--g:var(--g0);--t:var(--t0)}.k1{--g:var(--g1);--t:var(--t1)}.k2{--g:var(--g2);--t:var(--t2)}.k3{--g:var(--g3);--t:var(--t3)}.k4{--g:var(--g4);--t:var(--t4)}
+.panel{padding:6px 20px 22px;display:grid;gap:16px;border-top:2px solid var(--g)}
+.panel h3{font-size:17px;font-weight:900;margin-top:6px}
+ol.st{list-style:none;padding:0;display:grid;gap:12px;counter-reset:n}
+ol.st>li{counter-increment:n;display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:start}
+ol.st>li::before{content:counter(n);display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--t);color:var(--card);font-weight:900}
+ul.dot{padding-left:1.3em;display:grid;gap:6px}
+b{font-weight:900}
+.note{background:var(--soft);border-radius:14px;padding:12px 16px;font-size:15px}
+.note b{display:block}
+.eg{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:6px 18px;border-radius:999px;font-weight:900;font-size:15px;vertical-align:middle;margin:2px 0}
+.eg.ln{background:var(--lg);color:var(--lgInk)}
+.eg.pp{background:var(--pri);color:var(--priInk)}
+.eg.wh{background:var(--card);border:2px solid var(--line)}
+.id{font-family:ui-monospace,monospace;font-weight:700;background:var(--soft);border-radius:6px;padding:0 6px}
+.go{display:grid;gap:10px;margin:26px 0 8px}
+.go a{display:flex;align-items:center;justify-content:center;min-height:58px;padding:10px 20px;border-radius:999px;font-weight:900;font-size:17px;text-decoration:none;text-align:center}
+.go .p{background:var(--pri);color:var(--priInk)}
+.go .s{background:var(--card);color:var(--ink);border:2px solid var(--line)}
+.all{display:flex;gap:10px;justify-content:flex-end;margin:-8px 0 12px}
+.all button{border:0;background:none;color:var(--mute);font-size:14px;font-weight:700;text-decoration:underline;padding:6px 2px}
+footer{max-width:760px;margin:0 auto;padding:0 max(4vw,16px) 60px;color:var(--mute);font-size:14px;line-height:1.9}
+footer a{color:inherit}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
+</style>
+</head>
+<body>
+<header><span>発達支援ほほえみ</span><a href="#otoiawase">お問い合わせ</a></header>
+<main>
+<h1>講座のお申込み<br>使い方ガイド</h1>
+<p class="lead">知りたいことのボタンを押すと、説明が開きます。もう一度押すと閉じます。</p>
+<div class="all"><button type="button" id="openAll">ぜんぶ開く</button><button type="button" id="closeAll">ぜんぶ閉じる</button></div>
+
+<section class="item k0" id="moushikomi">
+<h2><button class="open" type="button" aria-expanded="false" aria-controls="p-moushikomi"><span class="ic" aria-hidden="true">📝</span><span class="tx">お申込みのしかた<small>講座と日時を選んで、3つの画面で終わります</small></span><span class="ar" aria-hidden="true">▼</span></button></h2>
+<div class="panel" id="p-moushikomi" hidden>
+<ol class="st">
+<li><p><b>「講座と日時」</b><br>参加したい日時のボタンを押して、「つぎへ」を押します。<br>都合が合わないときは「この日は都合が合わない」を選ぶと、次の日程が決まったときにLINEでお知らせします。</p></li>
+<li><p><b>「あなたについて」</b><br>お名前・ふりがなを入れ、LINEの登録について「発達支援ほほえみ」「☆ほほえみ☆」「未登録」「LINEは使わない」から選びます。<br>LINEのお名前は、LINEのプロフィールに出ているお名前をそのまま入れてください（絵文字もそのままで大丈夫です）。<br>入れ終わったら「確認へ」を押します。</p></li>
+<li><p><b>「確認」</b><br>内容を確かめて、「申込む」を押します。まちがいがあれば「なおす」で直せます。</p></li>
+<li><p><b>「お申込みを受け付けました」</b>と出たら完了です。<br><b>受付番号</b>（例：261219-001）が出るので、メモかスクリーンショットで残しておいてください。</p></li>
+</ol>
+<p class="note"><b>二重に申込まれる心配はありません</b>「申込む」を2回押してしまっても、通信がとぎれて押し直しても、お申込みは1回分だけ受け付けます。</p>
+<p class="note"><b>このあとが大切です</b>完了の画面で、LINEに「言葉」を送ってください（「LINEに言葉を送る」をご覧ください）。参加費のある講座は、お支払いもお願いします。</p>
+</div>
+</section>
+
+<section class="item k1" id="line">
+<h2><button class="open" type="button" aria-expanded="false" aria-controls="p-line"><span class="ic" aria-hidden="true">💬</span><span class="tx">LINEに言葉を送る（スマホ）<small>Zoomのご案内などをお届けするために必要です</small></span><span class="ar" aria-hidden="true">▼</span></button></h2>
+<div class="panel" id="p-line" hidden>
+<p>完了の画面に、緑のボタンが出ます。送る言葉は講座ごとにちがいます（例：「声かけ」）。</p>
+<p><span class="eg ln">「声かけ」と送る</span><br><small style="color:var(--mute)">↑ 完了の画面に出るボタンの見本です（このページのボタンの見本は押せません）</small></p>
+<ol class="st">
+<li><p>緑のボタンを押すと、LINEが開きます。</p></li>
+<li><p>言葉が入った画面になるので、そのまま<b>送信</b>してください。</p></li>
+<li><p>送信できたら完了です。Zoomのご案内などは、このLINEにお届けします。</p></li>
+</ol>
+<h3>「未登録」を選んだ方</h3>
+<p>ボタンが2つ出ます。順番に押してください。</p>
+<ol class="st">
+<li><p><span class="eg ln">① 発達支援ほほえみのLINEに登録する</span><br>友だち追加の画面で「追加」を押します。</p></li>
+<li><p>申込みの画面にもどって、<span class="eg ln">② 「声かけ」と送る</span> を押し、そのまま送信します。</p></li>
+</ol>
+<p class="note"><b>申込みの画面にもどれないときは</b>もう一度、申込みのリンク（LINEやInstagramなどで受け取ったリンク）を開いてください。いちばん上に「お申込み済みの講座があります」が出るので、「お申込み内容を見る」を押すと、ボタンの画面にもどれます。</p>
+<p class="note"><b>ボタンでLINEが開かないときは</b>LINEで、下のIDを検索して友だち追加し、完了の画面に出ている言葉を送ってください。<br>・「発達支援ほほえみ」に登録済み・未登録の方：<span class="id">@hohoemi</span><br>・「☆ほほえみ☆」に登録済みの方：<span class="id">@268vjkec</span></p>
+</div>
+</section>
+
+<section class="item k4" id="pc">
+<h2><button class="open" type="button" aria-expanded="false" aria-controls="p-pc"><span class="ic" aria-hidden="true">💻</span><span class="tx">パソコンでお申込みしたとき<small>QRコードをスマホで読み取ります</small></span><span class="ar" aria-hidden="true">▼</span></button></h2>
+<div class="panel" id="p-pc" hidden>
+<p>パソコンのLINEでは、言葉を送るボタンが使えません。そのため、パソコンの完了の画面には、ボタンのかわりに<b>QRコード</b>が出ます。</p>
+<ol class="st">
+<li><p>スマホのカメラを、パソコンの画面のQRコードに向けます。</p></li>
+<li><p>出てきたお知らせを押すと、スマホのLINEが開き、言葉が入った画面になります。</p></li>
+<li><p>そのまま<b>送信</b>してください。</p></li>
+</ol>
+<p class="note"><b>「未登録」を選んだ方</b>QRコードが2つ出ます。先に「① 登録」のQRコードを読み取って友だち追加し、つぎに「② 送る」のQRコードを読み取ってください。</p>
+<p class="note"><b>読み取れないときは</b>スマホのLINEでIDを検索して、言葉を送ってください（IDは「LINEに言葉を送る」に書いてあります）。</p>
+</div>
+</section>
+
+<section class="item k3" id="shiharai">
+<h2><button class="open" type="button" aria-expanded="false" aria-controls="p-shiharai"><span class="ic" aria-hidden="true">💳</span><span class="tx">参加費のお支払い<small>PayPal または お振込み</small></span><span class="ar" aria-hidden="true">▼</span></button></h2>
+<div class="panel" id="p-shiharai" hidden>
+<p>参加費のある講座は、完了の画面の「参加費のお支払い」に、金額とお支払いの方法が出ます。どちらか1つでお支払いください。</p>
+<h3>PayPalで払う</h3>
+<ol class="st">
+<li><p><span class="eg pp">PayPalでお支払い</span> を押します。</p></li>
+<li><p>PayPalのページが開くので、金額を確かめてお支払いください。</p></li>
+</ol>
+<p class="note"><b>PayPalのアカウントが必要です</b>アカウントをお持ちでない方は、お振込みをお使いください。</p>
+<h3>お振込みで払う</h3>
+<p>完了の画面の「お振込みの場合」に出ている口座へ、お振込みください。</p>
+<p class="note"><b>割引について</b>「LINE登録者特典」などの割引は、完了の画面に出ている金額でお支払いください。「LINEは使わない」を選んだ方は、通常の参加費になります。</p>
+<p class="note"><b>お支払いの画面をもう一度見たいときは</b>「お申込み内容の確認のしかた」をご覧ください。お支払いのボタンや振込先を、もう一度見られます。</p>
+</div>
+</section>
+
+<section class="item k2" id="kakunin">
+<h2><button class="open" type="button" aria-expanded="false" aria-controls="p-kakunin"><span class="ic" aria-hidden="true">🔍</span><span class="tx">お申込み内容の確認のしかた<small>LINEのボタンやお支払いを、もう一度見る</small></span><span class="ar" aria-hidden="true">▼</span></button></h2>
+<div class="panel" id="p-kakunin" hidden>
+<h3>お申込みしたのと同じスマホ・パソコンで見る</h3>
+<ol class="st">
+<li><p>申込みのリンクを開き、いちばん上の「お申込み済みの講座があります」の <span class="eg wh">お申込み内容を見る</span> を押します。<br>（このページの下の <span class="eg wh">お申込み内容の確認へ</span> からも開けます）</p></li>
+<li><p>講座の <span class="eg pp">この申込みの案内を見る</span> を押すと、完了の画面（LINEのボタン・お支払いの方法）が出ます。</p></li>
+</ol>
+<h3>ほかのスマホ・パソコンで見る</h3>
+<ol class="st">
+<li><p>「お申込み内容の確認」の画面を開きます。</p></li>
+<li><p>「受付番号でさがす」に、<b>受付番号</b>と<b>ふりがな</b>を入れて「さがす」を押します。</p></li>
+</ol>
+<p class="note"><b>ふりがなは、ひらがなでもカタカナでも大丈夫です</b>あいだのスペースは、あってもなくても探せます。</p>
+<p class="note"><b>記録が出てこないときは</b>お申込みの記録は、そのスマホ・パソコンに180日残ります。ブラウザの履歴やデータを消したときや、別のアプリ（LINEの中・Safariなど）で開いたときは出てこないので、「受付番号でさがす」をお使いください。</p>
+</div>
+</section>
+
+<section class="item k0" id="komattara">
+<h2><button class="open" type="button" aria-expanded="false" aria-controls="p-komattara"><span class="ic" aria-hidden="true">☎️</span><span class="tx">こんなときは<small>受付番号がわからない・日程を変えたい・取り消したい</small></span><span class="ar" aria-hidden="true">▼</span></button></h2>
+<div class="panel" id="p-komattara" hidden>
+<ul class="dot">
+<li><b>受付番号がわからない</b><br>同じスマホ・パソコンなら、「お申込み内容の確認」で見られます。見つからないときは、お問い合わせください。</li>
+<li><b>日程を変えたい・取り消したい</b><br>LINE・お電話・メールでご連絡ください。</li>
+<li><b>まちがえて申込んだ・同じ講座に2回申込んだ</b><br>LINE・お電話・メールでお知らせください。</li>
+</ul>
+<p class="note"><b>ご連絡のときは</b>お名前、講座の名前、受付番号（わかれば）をお知らせください。</p>
+</div>
+</section>
+
+<div class="go">
+<a class="p" href="../">講座のお申込みへ</a>
+<a class="s" href="../?kakunin=1">お申込み内容の確認へ</a>
+</div>
+</main>
+<footer id="otoiawase">お問い合わせ　発達支援ほほえみ　安部知世<br>電話 <a href="tel:08052438873">080-5243-8873</a>　メール <a href="mailto:hohoemi2018@gmail.com">hohoemi2018@gmail.com</a><br>LINE @hohoemi　ホームページ <a href="https://www.hohoemi-care.com/">hohoemi-care.com</a></footer>
+<script>
+{
+  const btns = [...document.querySelectorAll('.open')];
+  const set = (b, on) => { b.setAttribute('aria-expanded', on); document.getElementById(b.getAttribute('aria-controls')).hidden = !on; };
+  btns.forEach(b => b.addEventListener('click', () => {
+    const on = b.getAttribute('aria-expanded') !== 'true';
+    set(b, on);
+    const sec = b.closest('.item');
+    try { history.replaceState(null, '', on ? '#' + sec.id : location.pathname + location.search); } catch (e) { }
+    if (on) { const top = sec.getBoundingClientRect().top; if (top < 0 || top > innerHeight * 0.4) sec.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); }
+  }));
+  document.getElementById('openAll').onclick = () => btns.forEach(b => set(b, true));
+  document.getElementById('closeAll').onclick = () => btns.forEach(b => set(b, false));
+  // リンクの最後に #kakunin などを付けると、その説明が開いた状態で表示されます
+  const open = () => { const sec = location.hash && document.getElementById(location.hash.slice(1)); if (sec && sec.classList.contains('item')) { set(sec.querySelector('.open'), true); sec.scrollIntoView(); } };
+  open(); addEventListener('hashchange', open);
+}
+</script>
+</body>
+</html>
