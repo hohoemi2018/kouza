@@ -326,6 +326,8 @@ function readAnswers_(questions, given, more) {
     list.forEach(function (o) {
       if (!q.follow[o]) return;
       var t = clip_(m[o], 300);
+      // 「その他」を選んだときの「くわしく」は必須
+      if (!t && o === 'その他') throw userError_('「' + q.column + '」で「その他」を選んだときは、くわしく入力してください。', 'PERSON');
       if (t) extra.push(q.type === 'いくつでも' ? o + '：' + t : t);
     });
     answers[q.column + '（くわしく）'] = extra.join('\n');

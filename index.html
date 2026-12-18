@@ -218,6 +218,8 @@ function head(title, lead) {
   <h1 tabindex="-1">${title}</h1><p class="lead">${lead}</p>${note ? `<div class="alert" role="alert">${esc(note)}</div>` : ''}`;
 }
 const fset = (k, legend, req, body, multi, help) => { const e = errs[k] || ''; return `<fieldset role="${multi ? 'group' : 'radiogroup'}" class="${e ? 'bad' : ''}" data-err="${esc(k)}"><legend>${esc(legend)}${need(req)}</legend>${help ? `<small>${esc(help)}</small>` : ''}${body}<p class="e">${esc(e)}</p></fieldset>`; };
+// 「その他」を選んだときの「くわしく」は必須（ほかの「くわしく」は任意）
+const mustMore = o => o === 'その他';
 function qHtml() {
   return data.questions.map((q, i) => {
     const v = arr(st.answers[q.column]), multi = q.type === 'いくつでも', e = errs['q/' + q.column] || '';
@@ -225,7 +227,8 @@ function qHtml() {
     const short = q.options.length > 2 && q.options.every(o => o.length <= 8 && !q.follow[o]);
     const body = q.options.map((o, j) => {
       const on = v.includes(o), b = opt(on, `data-q="${i}" data-o="${j}"`, esc(o), false, multi);
-      const f = on && q.follow[o] ? `<div class="more"><label for="m-${i}-${j}">${esc(q.follow[o])}<span class="any">任意</span></label><input id="m-${i}-${j}" data-more="${i}" data-o="${j}" value="${esc(((st.more[q.column] || {})[o]) || '')}" maxlength="300" autocomplete="off"></div>` : '';
+      const mk = 'm/' + q.column + '/' + o, me = errs[mk] || '';
+      const f = on && q.follow[o] ? `<div class="more ${me ? 'bad' : ''}" data-err="${esc(mk)}"><label for="m-${i}-${j}">${esc(q.follow[o])}${need(mustMore(o))}</label><input id="m-${i}-${j}" data-more="${i}" data-o="${j}" value="${esc(((st.more[q.column] || {})[o]) || '')}" maxlength="300" autocomplete="off" ${me ? 'aria-invalid="true"' : ''}><p class="e">${esc(me)}</p></div>` : '';
       return b + f;
     }).join('');
     return fset('q/' + q.column, q.text + (multi ? '（いくつでも）' : ''), q.required, short ? `<div class="grid2">${body}</div>` : body, multi);
@@ -286,6 +289,7 @@ function checkPerson() {
   if (!data.lineOptions.includes(p.lineReg)) e.lineReg = 'どれか1つを選んでください。';
   if (p.email && !/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(p.email)) e.email = 'メールアドレスの形をご確認ください。';
   data.questions.forEach(q => { if (q.required && !arr(st.answers[q.column]).filter(x => String(x).trim()).length) e['q/' + q.column] = q.type === '文章' ? '入力してください。' : '選んでください。'; });
+  data.questions.forEach(q => { if (q.type === '文章') return; arr(st.answers[q.column]).forEach(o => { if (q.follow[o] && mustMore(o) && !String(((st.more[q.column] || {})[o]) || '').trim()) e['m/' + q.column + '/' + o] = 'くわしく入力してください。'; }); });
   return e;
 }
 function showErrs(e) { errs = e; draw(); const el = main.querySelector('.bad'); if (el) { el.scrollIntoView({ block: 'center' }); (el.querySelector('input,textarea,button:not([disabled])') || el).focus({ preventScroll: true }); } }
@@ -314,7 +318,7 @@ main.addEventListener('input', ev => {
   const clear = k => { if (!errs[k]) return; delete errs[k]; const w = main.querySelector(`[data-err="${CSS.escape(k)}"]`); if (w) { w.classList.remove('bad'); const e = w.querySelector('.e'); if (e) e.textContent = ''; } t.removeAttribute('aria-invalid'); };
   if (d.f) { st.person[d.f] = t.value; clear(d.f); }
   else if (d.text) { st.answers[data.questions[d.text].column] = t.value; clear('q/' + data.questions[d.text].column); }
-  else if (d.more) { const q = data.questions[d.more]; (st.more[q.column] ||= {})[q.options[d.o]] = t.value; }
+  else if (d.more) { const q = data.questions[d.more], o = q.options[d.o]; (st.more[q.column] ||= {})[o] = t.value; clear('m/' + q.column + '/' + o); }
   else return; keep();
 });
 main.addEventListener('change', ev => { const d = ev.target.dataset; if (d.f) { ev.target.value = st.person[d.f] = tidy(d.f, ev.target.value); keep(); } });
