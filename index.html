@@ -125,6 +125,27 @@ footer a{color:inherit}
 <footer id="otoiawase">お問い合わせ　発達支援ほほえみ　安部知世<br>電話 <a href="tel:08052438873">080-5243-8873</a>　メール <a href="mailto:hohoemi2018@gmail.com">hohoemi2018@gmail.com</a><br>LINE @hohoemi　ホームページ <a href="https://www.hohoemi-care.com/">hohoemi-care.com</a><br><a href="./?kakunin=1">お申込み内容の確認はこちら</a>　<a href="./tsukaikata/">使い方ガイド</a></footer>
 <div class="bar" id="bar" hidden><div><button class="btn" id="back" type="button">もどる</button><button class="btn pri" id="next" type="button">つぎへ</button></div></div>
 <noscript>この画面を使うには、ブラウザのJavaScriptをオンにしてください。</noscript>
+<script>
+/* 見張り役：「読み込んでいます」のまま止まったときや、画面のプログラムでエラーが起きたときに、案内とエラー内容を出す */
+(function () {
+  var shown = false;
+  function stuck(why) {
+    var m = document.getElementById('main');
+    if (shown || !m || !/読み込んでいます/.test(m.textContent)) return;
+    shown = true;
+    var u = location.href.split('#')[0], ext = u + (u.indexOf('?') < 0 ? '?' : '&') + 'openExternalBrowser=1';
+    var inLine = / Line\//i.test(navigator.userAgent);
+    m.innerHTML = '<h1>講座のお申込み</h1><div class="alert" role="alert" style="margin-top:16px">' + (why ? '画面を開けませんでした。' : '読み込みに時間がかかっています。') + '</div>'
+      + '<p style="margin-bottom:14px">電波のよいところで「もう一度読み込む」を押してください。' + (inLine ? '<br>LINEの中で開いているときは、「ブラウザで開く」を押すと開けることがあります。' : '') + '</p>'
+      + '<div style="display:grid;gap:10px"><button class="btn pri" type="button" onclick="location.reload()">もう一度読み込む</button>'
+      + (inLine ? '<a class="btn" style="display:flex;align-items:center;justify-content:center;text-decoration:none;color:inherit" href="' + ext.replace(/"/g, '&quot;') + '">ブラウザ（Safari など）で開く</a>' : '') + '</div>'
+      + '<p class="small" style="margin-top:16px">うまくいかないときは、この画面のスクリーンショットを、下のお問い合わせ先へお送りください。<br>（' + (why ? 'エラー：' + String(why).replace(/[<>&]/g, '').slice(0, 160) : '15秒たっても読み込めません') + '／' + (inLine ? 'LINEの中' : 'ブラウザ') + '）</p>';
+  }
+  setTimeout(function () { stuck(''); }, 15000);
+  window.addEventListener('error', function (e) { stuck((e.message || 'エラー') + (e.lineno ? '（' + e.lineno + '行目）' : '')); });
+  window.addEventListener('unhandledrejection', function (e) { var r = e.reason; stuck((r && r.message) || String(r)); });
+})();
+</script>
 <script src="config.js"></script>
 <script>
 {
@@ -431,11 +452,16 @@ async function lookUp() {
 /* ---- はじまり ---- */
 async function load(quiet) {
   let r;
-  try { r = await api({ action: 'list' }); } catch (e) { r = { ok: false, message: '講座と日時を読み込めませんでした。電波のよいところで、もう一度お試しください。' }; }
+  let why = '';
+  try { r = await api({ action: 'list' }); } catch (e) { why = (e && (e.name + ' ' + (e.message || ''))) || 'error'; r = { ok: false, message: '講座と日時を読み込めませんでした。電波のよいところで、もう一度お試しください。' }; }
   if (!r.ok) {
     if (quiet) return;
     $('bar').hidden = true;
-    main.innerHTML = `<h1>講座のお申込み</h1><div class="alert" role="alert" style="margin-top:16px">${esc(r.message)}</div><button class="btn" type="button" id="retry">もう一度読み込む</button>`;
+    const inLine = / Line\//i.test(navigator.userAgent), u = location.href.split('#')[0], ext = u + (u.includes('?') ? '&' : '?') + 'openExternalBrowser=1';
+    main.innerHTML = `<h1>講座のお申込み</h1><div class="alert" role="alert" style="margin-top:16px">${esc(r.message)}</div>
+    ${inLine ? '<p style="margin-bottom:14px">LINEの中で開いているときは、「ブラウザで開く」を押すと開けることがあります。</p>' : ''}
+    <div style="display:grid;gap:10px"><button class="btn pri" type="button" id="retry">もう一度読み込む</button>${inLine ? `<a class="btn" style="display:flex;align-items:center;justify-content:center;text-decoration:none;color:inherit" href="${esc(ext)}">ブラウザ（Safari など）で開く</a>` : ''}</div>
+    ${why ? `<p class="small" style="margin-top:16px">（${esc(why.slice(0, 120))}／${inLine ? 'LINEの中' : 'ブラウザ'}）</p>` : ''}`;
     $('retry').onclick = () => load(); return;
   }
   data = r.data;
