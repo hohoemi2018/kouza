@@ -256,7 +256,8 @@ function apply_(req) {
   // 「未登録」「LINEは使わない」の人には、受付メールを自動で送る（LINEに登録済みの人には送らない）
   var reg = row['LINEの登録'];
   if ((reg === NOT_YET || reg === NO_LINE) && row['メールアドレス']) {
-    sendApplicantMail_(row, { next: result.next, fee: result.fee, payUrl: result.payUrl, bank: result.bank, word: result.word, lineReg: reg }, 'auto');
+    var sent = sendApplicantMail_(row, { next: result.next, fee: result.fee, payUrl: result.payUrl, bank: result.bank, word: result.word, lineReg: reg }, 'auto');
+    result.mailed = /^送信済み/.test(sent);
   }
   return result;
 }

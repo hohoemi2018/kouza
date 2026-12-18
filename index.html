@@ -96,6 +96,7 @@ dd{margin:0;white-space:pre-line;overflow-wrap:anywhere}
 .lbtn{display:flex;align-items:center;justify-content:center;gap:10px;min-height:60px;padding:10px 20px;border-radius:999px;background:var(--lg);color:var(--lgInk);font-weight:900;font-size:18px;text-decoration:none;text-align:center;line-height:1.4}
 .lbtn i{font-style:normal;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--lgInk);color:#0A8A3C;font-size:16px;flex:none}
 .small{font-size:14px;color:var(--mute);white-space:pre-line}
+.mailnote{font-size:14px;background:#fff7ee;border:1px dashed #EE9050;border-radius:12px;padding:10px 12px;margin:10px 0}
 .mine{border:2px solid var(--pri)}.mine .in{gap:12px;padding:14px 18px 16px}
 .sub{font-size:18px;font-weight:900;margin:22px 0 10px}
 .acts{display:grid;gap:10px}.btn.lite{min-height:46px;font-size:14px;color:var(--mute);white-space:normal}.btn.lite.warn{border-color:var(--err);color:var(--err);background:var(--errbg)}
@@ -154,6 +155,7 @@ footer a{color:inherit}
 {
 const $ = id => document.getElementById(id), main = $('main');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const MAIL_FROM = '発達支援ほほえみ（hohoemi2018@gmail.com）';
 const CONF = window.YOYAKU || {}, NEXT = '次回', KEY = 'hohoemi-kouza', DONE = 'hohoemi-kouza-done', NOT_YET = '未登録', NO_LINE = 'LINEは使わない';
 const STEPS = ['講座と日時', 'あなたについて', '確認'];
 const W = '日月火水木金土';
@@ -391,9 +393,10 @@ function finish(r, fromCheck) {
   <p class="small">${pp ? 'PayPalのアカウントでお支払いいただけます。' : ''}お支払いのページは別の画面で開きます。</p>` : ''}
   ${r.bank ? `<div class="bank"><h3>お振込みの場合</h3><p>${esc(r.bank)}</p></div>` : ''}</div></section>` : '';
   const contact = noLine
-    ? `<section class="card"><div class="in"><h2>ご連絡はメールでお送りします</h2><p>${r.next ? '次の日程のお知らせ' : 'Zoomのご案内など'}は、${r.email ? `<b>${esc(r.email)}</b> に` : 'お申込みのときのメールアドレスに'}お送りします。</p><p class="small">メールが届かないときは、迷惑メールのフォルダもご確認ください。</p></div></section>`
+    ? `<section class="card"><div class="in"><h2>ご連絡はメールでお送りします</h2><p>${r.next ? '次の日程のお知らせ' : 'Zoomのご案内など'}は、${r.email ? `<b>${esc(r.email)}</b> に` : 'お申込みのときのメールアドレスに'}お送りします。</p><p class="small">${r.mailed && !fromCheck ? `お申込みの内容とお支払いの案内を、いま「${esc(MAIL_FROM)}」からお送りしました。` : ''}メールが届かないときは、迷惑メールのフォルダもご確認ください。</p></div></section>`
     : `<section class="card lcard"><div class="in"><h2>${pay ? 'まず、' : 'さいごに、'}${yet ? `LINEに登録して「${word}」と送ってください` : `LINEで「${word}」と送ってください`}</h2>
   <p>${r.next ? '次の日程のお知らせ' : 'Zoomのご案内など'}は、${esc(other ? L.other.name : L.name)}のLINEでお送りします。</p>
+  ${r.mailed && !fromCheck ? `<p class="mailnote">✉ この案内（LINEの登録と送り方・お支払い）は、「${esc(MAIL_FROM)}」からメールでもお送りしました。届かないときは、迷惑メールのフォルダもご確認ください。</p>` : ''}
   ${phone ? `${yet && L.url ? `<a class="lbtn" href="${esc(L.url)}"${ltgt}><i>1</i>${esc(L.name)}のLINEに登録する</a>` : ''}
   <a class="lbtn" href="${esc(sendUrl)}"${ltgt}>${yet ? '<i>2</i>' : ''}「${word}」と送る</a>
   <p class="small">ボタンを押すとLINEが開き、「${word}」の文字が入った画面になります。そのまま送信してください。\nうまく開かないときは、LINEで「${id}」を検索して${yet ? '友だち追加し、' : ''}「${word}」とメッセージを送ってください。</p>`
