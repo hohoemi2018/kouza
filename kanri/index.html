@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>講座 申込み 管理者ページ｜発達支援ほほえみ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#F8F2E7,#1D1915);--card:light-dark(#FFFDF8,#28221D);--ink:light-dark(#4A3628,#F2E7DA);--mute:light-dark(#76655A,#C2B2A2);--line:light-dark(#E6D9C4,#41372E);--pri:light-dark(#7A4E37,#E3AE8A);--priInk:light-dark(#FFFFFF,#2A1C12);--soft:light-dark(#F2E8D8,#332B24);--hi:light-dark(#FFF4DC,#3A2F22);--err:light-dark(#B3261E,#FFB4A9);--errbg:light-dark(#FCE8E4,#4A2521);--sh:0 1px 2px rgba(90,60,30,.08),0 8px 22px rgba(90,60,30,.08);
+--g0:light-dark(#D5EFE6,#1F4A3E);--t0:light-dark(#1E6A54,#BFEBDC);--g1:light-dark(#FBE7AE,#4E4018);--t1:light-dark(#765609,#F6DE9A);--g2:light-dark(#E6DDF7,#3A3058);--t2:light-dark(#55408D,#DACDF7);--g3:light-dark(#F8D9D2,#55302A);--t3:light-dark(#943E30,#F5C9BF);--g4:light-dark(#D9E7F6,#22364E);--t4:light-dark(#2B5FA8,#C3DAF5);--lg:#06C755}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Zen Maru Gothic","Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic",sans-serif;font-weight:500;overflow-x:clip;word-break:auto-phrase}i.d{font-style:normal;display:inline-block}
+button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--t4);outline-offset:2px}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(17px,4.6vw,22px);font-weight:900}h2{font-size:19px;font-weight:900;line-height:1.4}h3{font-size:17px;font-weight:900}
+.w{max-width:920px;margin:0 auto;padding-inline:max(3vw,16px)}
+header{background:var(--card);border-bottom:1.5px solid var(--line);position:sticky;top:0;z-index:5}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-top:10px;flex-wrap:wrap}
+nav{display:flex;gap:4px;overflow-x:auto}
+nav button{border:0;background:none;padding:10px 16px;font-weight:700;white-space:nowrap;border-bottom:4px solid transparent;color:var(--mute);min-height:48px}
+nav [aria-current]{color:var(--ink);border-color:var(--pri)}
+main{padding-block:20px 80px}
+.card{background:var(--card);border-radius:18px;box-shadow:var(--sh);overflow:clip;margin-bottom:18px}
+.hd{background:var(--g,var(--soft));color:var(--t,var(--ink));padding:10px 12px 10px 18px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.in{padding:16px 18px 18px;display:grid;gap:14px}
+.it{display:grid;gap:6px;padding:14px 0;border-top:1.5px solid var(--line)}.it:first-child{border-top:0;padding-top:0}
+.off{opacity:.65}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.sp{justify-content:space-between}
+.k0{--g:var(--g0);--t:var(--t0)}.k1{--g:var(--g1);--t:var(--t1)}.k2{--g:var(--g2);--t:var(--t2)}.k3{--g:var(--g3);--t:var(--t3)}.k4{--g:var(--g4);--t:var(--t4)}
+.btn{min-height:44px;padding:7px 18px;border-radius:999px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-weight:700;font-size:15px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;white-space:nowrap}
+.btn.pri{background:var(--pri);border-color:var(--pri);color:var(--priInk)}.btn.big{min-height:54px;font-size:18px;font-weight:900;padding-inline:32px}
+.btn.del{color:var(--err)}.btn.sure{background:var(--err);border-color:var(--err);color:var(--card)}
+.btn[disabled]{opacity:.55;cursor:not-allowed}
+.tag{display:inline-block;font-size:13px;font-weight:700;border-radius:6px;padding:0 8px;background:var(--soft)}
+.tag.ng{background:var(--errbg);color:var(--err)}.tag.ok{background:var(--g0);color:var(--t0)}.tag.ln{background:var(--lg);color:#fff}
+.mute{color:var(--mute);font-size:15px}
+.n{font-weight:900;font-size:18px}
+.f{display:grid;gap:5px}.f>label,.lb{font-weight:700}.f small{color:var(--mute);font-size:14px;line-height:1.5;white-space:pre-line}
+input[type=text],input[type=password],input[type=email],input[type=datetime-local],textarea,select{width:100%;min-height:48px;padding:9px 13px;border-radius:12px;border:2px solid var(--line);background:var(--card);font-size:16px}
+textarea{min-height:96px;resize:vertical}
+input:focus,textarea:focus,select:focus{border-color:var(--pri);outline:none}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg button{min-height:46px;padding:7px 16px;border-radius:12px;border:2px solid var(--line);background:var(--card);font-weight:700}
+.seg [aria-pressed=true]{border-color:var(--pri);background:var(--pri);color:var(--priInk)}
+.ck3{display:flex;flex-wrap:wrap;gap:8px}
+.ck3 button{min-height:44px;padding:6px 14px 6px 10px;border-radius:12px;border:2px solid var(--line);background:var(--card);font-weight:700;display:inline-flex;gap:8px;align-items:center}
+.ck3 button::before{content:"";width:20px;height:20px;border-radius:6px;border:2.5px solid var(--line);flex:none}
+.ck3 [aria-pressed=true]{border-color:var(--t0);background:var(--g0);color:var(--t0)}
+.ck3 [aria-pressed=true]::before{border-color:var(--t0);background:var(--t0) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 10.5l3.2 3L15 6.5' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/16px no-repeat}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.cal{border:2px solid var(--line);border-radius:14px;padding:10px;max-width:420px}
+.cal .row{justify-content:space-between;margin-bottom:6px}
+.g{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}
+.g span{font-size:14px;font-weight:700;color:var(--mute)}
+.g button{aspect-ratio:1;max-height:52px;width:100%;border:0;border-radius:10px;background:none;font-weight:700;padding:0}
+.g button:hover{background:var(--soft)}.g button[aria-pressed=true]{background:var(--pri);color:var(--priInk)}
+.g button.past{color:var(--mute);opacity:.6}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{border:0;background:var(--hi);border-radius:8px;padding:4px 10px;font-weight:700;min-height:36px}
+.chk{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:700}.chk input{width:22px;height:22px;accent-color:var(--pri)}
+.q{border:2px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:12px}
+.alert{background:var(--errbg);color:var(--err);font-weight:700;border-radius:12px;padding:12px 16px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--bg);font-weight:700;border-radius:999px;padding:12px 24px;z-index:9;width:max-content;max-width:92vw;text-align:center}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700}
+dl{margin:8px 0 0;display:grid;grid-template-columns:10em 1fr;gap:6px 14px}dt{color:var(--mute);font-size:15px;font-weight:700}dd{margin:0;white-space:pre-line;overflow-wrap:anywhere}
+.tally{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
+.tally table{width:100%;border-collapse:collapse;font-size:15px}.tally td{padding:4px 0;border-bottom:1px solid var(--line)}.tally td:last-child{text-align:right;font-weight:900;white-space:nowrap;padding-left:10px}
+.links{display:grid;gap:10px}
+.early{border:2px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:12px;background:var(--hi)}
+.lk{display:grid;grid-template-columns:9em 1fr auto;gap:10px;align-items:center}
+.lk code{font-size:14px;overflow-wrap:anywhere;background:var(--soft);border-radius:8px;padding:6px 10px}
+.login{max-width:440px;margin:8vh auto}
+.save{position:sticky;bottom:0;background:var(--card);border-top:1.5px solid var(--line);padding:12px 18px;display:flex;gap:10px;flex-wrap:wrap}
+@media(max-width:560px){.two,dl{grid-template-columns:1fr}dl{gap:0}dd{margin-bottom:8px}nav button{padding:10px 11px}.save .big{flex:1 0 auto}.lk{grid-template-columns:1fr auto}.lk b{grid-column:1/-1}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header id="hd" hidden><div class="w"><div class="top"><h1>講座 申込み 管理者ページ</h1><button class="btn" type="button" data-a="logout">ログアウト</button></div><nav id="nav"></nav></div></header>
+<main class="w" id="main"><p>読み込んでいます。</p></main>
+<div class="toast" id="toast" role="status" hidden></div>
+<script src="../config.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id), main = $('main');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const CONF = window.YOYAKU || {}, TK = 'hohoemi-kouza-kanri', W = '日月火水木金土', NEXT = '次回', NOT_YET = '未登録', NO_LINE = 'LINEは使わない';
+const TABS = { ses: '講座と日時', ent: '申込み', que: '質問', set: '設定' };
+const ROUTES = [['LINEで送るとき', 'line'], ['Instagram', 'instagram'], ['Facebook', 'facebook'], ['ホームページ', 'hp'], ['YouTube', 'youtube'], ['チラシ・QRコード', 'qr'], ['Meta広告', 'metaad']];
+let token = '', data = null, tab = 'ses', ed = null, filter = '', busy = false, msg = '', sure = '', pw = {}, openEnt = {};
+try { token = sessionStorage.getItem(TK) || ''; } catch (e) { }
+
+let seq = 0; const wait = {};
+if (CONF.demo) addEventListener('message', e => { const m = e.data; if (m && m.yoyakuReply && wait[m.yoyakuReply]) { wait[m.yoyakuReply](m.body); delete wait[m.yoyakuReply]; } else if (m && m.yoyakuReload && token && !ed) refresh(); });
+async function api(body) {
+  if (CONF.demo) return new Promise(r => { const id = ++seq; wait[id] = r; parent.postMessage({ yoyakuCall: id, body }, '*'); });
+  const c = new AbortController(), t = setTimeout(() => c.abort(), 60000);
+  try { const r = await fetch(CONF.api, { method: 'POST', body: JSON.stringify(body), signal: c.signal }); return await r.json(); }
+  catch (e) { return { ok: false, message: '通信がうまくいきませんでした。もう一度お試しください。' }; }
+  finally { clearTimeout(t); }
+}
+async function run(body, okText) {
+  if (busy) return null; busy = true; msg = ''; draw();
+  const r = await api({ token, ...body }); busy = false;
+  if (r.ok) { if (r.data) data = r.data; if (okText) toast(okText); return r; }
+  if (r.code === 'LOGIN') setToken('');
+  msg = r.message; draw(); const a = main.querySelector('.alert'); if (a) a.scrollIntoView({ block: 'center' });
+  return null;
+}
+function setToken(t) { token = t; try { t ? sessionStorage.setItem(TK, t) : sessionStorage.removeItem(TK); } catch (e) { } }
+let tt; function toast(t) { $('toast').textContent = t; $('toast').hidden = false; clearTimeout(tt); tt = setTimeout(() => $('toast').hidden = true, 3500); }
+async function refresh() { const r = await api({ action: 'admin.data', token }); if (r.ok) { data = r.data; msg = ''; } else { if (r.code === 'LOGIN') setToken(''); msg = r.code === 'LOGIN' && !data ? '' : r.message; } draw(); }
+
+const course = id => data.courses.find(c => c.id === id);
+const kc = id => 'k' + (Math.max(0, data.courses.findIndex(c => c.id === id)) % 5);
+const dd = d => { const x = new Date(d + 'T00:00:00Z'); return (x.getUTCMonth() + 1) + '/' + x.getUTCDate() + '（' + W[x.getUTCDay()] + '）'; };
+const dk = k => k ? `${dd(k.slice(0, 10))} ${k.slice(11)}` : '';
+const discOn = c => { const d = c.disc; return !!(d && d.on && d.name && d.fee && (!d.until || data.now < d.until)); };
+const discTag = c => { const d = c.disc; if (!d || !d.on || !d.fee) return ''; const bits = [d.until ? dk(d.until) + 'まで' : '締切なし', d.lineOnly ? 'LINEで連絡を受け取る人だけ' : '全員', d.cond].filter(Boolean).join('・'); return `<span class="tag ${discOn(c) ? 'ok' : ''}">${esc(d.name || '割引')} ${esc(d.fee)}（${esc(bits)}）${discOn(c) ? '' : '・終了'}</span>`; };
+const alertBox = () => msg ? `<div class="alert" role="alert">${esc(msg)}</div>` : '';
+const field = (path, label, v, o = {}) => `<div class="f"><label for="f-${path}">${label}</label>${o.h ? `<small>${o.h}</small>` : ''}${o.area ? `<textarea id="f-${path}" data-e="${path}" ${o.rows ? `rows="${o.rows}"` : ''}>${esc(v)}</textarea>` : `<input type="${o.type || 'text'}" id="f-${path}" data-e="${path}" value="${esc(v)}" ${o.ph ? `placeholder="${esc(o.ph)}"` : ''} ${o.num ? 'inputmode="numeric"' : ''} autocomplete="${o.ac || 'off'}">`}</div>`;
+const seg = (path, v, opts) => `<div class="seg" role="group">${opts.map(([k, t]) => `<button type="button" data-seg="${path}" data-v="${esc(k)}" aria-pressed="${String(v) === k}">${esc(t)}</button>`).join('')}</div>`;
+const twice = (key, text, sureText, attrs) => `<button class="btn ${sure === key ? 'sure' : 'del'}" type="button" data-sure="${esc(key)}" ${attrs}>${sure === key ? sureText : text}</button>`;
+const saveBar = (a, extra = '') => `<div class="save"><button class="btn pri big" type="button" data-a="${a}" ${busy ? 'disabled' : ''}>${busy ? '保存しています…' : '保存する'}</button><button class="btn" type="button" data-a="cancel">やめる</button>${extra}</div>`;
+
+/* ---- 画面 ---- */
+function draw() {
+  $('hd').hidden = !token || !data;
+  if (!token || !data) { if (!token) login(); return; }
+  $('nav').innerHTML = Object.entries(TABS).map(([k, t]) => `<button type="button" data-tab="${k}" ${k === tab ? 'aria-current="page"' : ''}>${t}</button>`).join('');
+  const act = document.activeElement && document.activeElement.id, y = scrollY;
+  main.innerHTML = ed ? { ses: sesEdit, cou: couEdit }[ed.kind]() : { ses: sesList, ent: entList, que: queEdit, set: setView }[tab]();
+  scrollTo(0, y); if (act && $(act)) $(act).focus({ preventScroll: true });
+}
+function login() {
+  main.innerHTML = `<form class="card login" id="login"><div class="in"><h1>講座 申込み 管理者ページ</h1>${alertBox()}<div class="f"><label for="pw">パスワード</label><input type="password" id="pw" autocomplete="current-password"></div><button class="btn pri big" ${busy ? 'disabled' : ''}>${busy ? '確認しています…' : 'ログイン'}</button>${CONF.demo ? '<p class="mute">おためし版のパスワードは「hohoemi-demo」です。</p>' : ''}</div></form>`;
+  $('login').onsubmit = async ev => {
+    ev.preventDefault(); if (busy) return; const password = $('pw').value; busy = true; msg = ''; login();
+    const r = await api({ action: 'login', password }); busy = false;
+    if (!r.ok) { msg = r.message; login(); $('pw').focus(); return; }
+    setToken(r.token); main.innerHTML = '<p>読み込んでいます。</p>'; refresh();
+  };
+}
+
+function sesList() {
+  return `${alertBox()}<p class="mute" style="margin-bottom:14px">ここに入れた講座と日時が、受講生の画面にボタンで並びます。締切を過ぎた日時は、受講生の画面から自動で消えます。</p>` + data.courses.map(c => {
+    const list = data.sessions.filter(s => s.courseId === c.id);
+    return `<section class="card ${kc(c.id)}"><div class="hd"><h2>${esc(c.name)}${c.open ? '' : '（受付停止中）'}</h2><span class="row"><button class="btn" type="button" data-a="couEdit" data-id="${esc(c.id)}">講座をなおす</button><button class="btn pri" type="button" data-a="sesNew" data-id="${esc(c.id)}">＋ 日時を追加</button></span></div><div class="in">
+    <p><span class="tag ln">LINEのキーワード「${esc(c.word || '未設定')}」</span>　<span class="mute">次回希望は「${esc((c.word || '') + '次回')}」</span></p>
+    ${c.lead || c.fee || discTag(c) ? `<p class="mute">${esc(c.lead)}${c.fee ? (c.lead ? '　' : '') + '参加費 ' + esc(c.fee) : ''}${c.payUrl ? '（支払いリンクあり）' : ''}${discTag(c) ? '<br>' + discTag(c) : ''}</p>` : ''}
+    ${list.length ? '<div>' + list.map(s => {
+      const closed = s.deadline && s.deadline <= data.now, full = s.capacity && s.count >= s.capacity;
+      return `<div class="it ${s.open && !closed ? '' : 'off'}"><div class="row"><h3>${dd(s.date)} ${esc(s.time)}</h3><span class="tag">${esc(s.format)}${s.place && s.place !== s.format ? '・' + esc(s.place) : ''}</span>${!s.open ? '<span class="tag ng">受付停止中</span>' : closed ? '<span class="tag">締切ずみ</span>' : full ? '<span class="tag ng">満席</span>' : '<span class="tag ok">受付中</span>'}</div>
+      <p class="mute">締切 ${esc(dk(s.deadline))}${s.deadlineText ? '' : '（前日の18:00）'}${s.note ? '<br>' + esc(s.note) : ''}</p>
+      <div class="row sp"><span>申込み <span class="n">${s.count}</span>人${s.capacity ? ' ／ 定員' + s.capacity + '人' : '（定員なし）'}</span><span class="row"><button class="btn" type="button" data-a="sesEdit" data-id="${esc(s.id)}">なおす</button><button class="btn" type="button" data-a="sesOpen" data-id="${esc(s.id)}" ${busy ? 'disabled' : ''}>${s.open ? '受付を止める' : '受付を再開'}</button>${s.count ? '' : twice('del' + s.id, '削除', 'もう一度押すと削除', `data-a="sesDel" data-id="${esc(s.id)}"`)}</span></div></div>`;
+    }).join('') + '</div>' : '<p>まだ日時がありません。「＋ 日時を追加」から入れてください。</p>'}</div></section>`;
+  }).join('') + (data.courses.length ? '' : '<p style="margin-bottom:14px">まだ講座がありません。下のボタンから講座を追加してください。</p>') + '<button class="btn pri big" type="button" data-a="couNew">＋ 講座を追加</button>';
+}
+function couEdit() {
+  const c = ed.c;
+  return `<section class="card ${c.id ? kc(c.id) : ''}"><div class="hd"><h2>${c.id ? '講座をなおす' : '講座を追加'}</h2></div><div class="in">
+  ${field('c.name', '講座名', c.name, { ph: '例：「まだ遊びたい！」と泣いた時、その子に合う声のかけ方 講座' })}
+  ${field('c.word', 'LINEのキーワード', c.word, { ph: '例：声かけ', h: '申込みのあと、受講生にLINEでこの言葉を送ってもらいます。講座ごとに変えると、☆ほほえみ☆（UTAGE）でどの講座の人かわかるラベルを付けられます。\n「次の日程を知りたい」を選んだ人には、うしろに「次回」を付けた言葉（例：声かけ次回）を送ってもらいます。' })}
+  ${field('c.lead', 'ひとこと説明', c.lead, { h: '受講生の画面で、講座名の下に出ます。', ph: '例：Zoom・90分の無料講座です' })}
+  ${field('c.fee', c.discOn ? '参加費（通常）' : '参加費', c.fee, { ph: '例：無料、3,300円' })}
+  ${field('c.payUrl', c.discOn ? '支払いリンク（通常の参加費・任意）' : '支払いリンク（任意）', c.payUrl, { ph: '例：PayPalの支払いリンク', h: '入れると、申込みのあとの画面に「お支払いページを開く」ボタンが出ます。無料の講座は空欄のままで大丈夫です。' })}
+  <div class="f"><span class="lb">割引</span>${seg('c.discOn', String(!!c.discOn), [['false', '無'], ['true', '有']])}</div>
+  ${c.discOn ? `<div class="early">${field('c.discName', '割引の名前', c.discName, { ph: '例：LINE登録者特典、早割', h: '受講生の画面に、この名前で出ます。' })}${field('c.discFee', '割引後の参加費', c.discFee, { ph: '例：1,100円' })}
+    <div class="f"><span class="lb">割引の対象</span>${seg('c.discLineOnly', String(!!c.discLineOnly), [['false', '全員'], ['true', 'LINEで連絡を受け取る人だけ']])}<small>「LINEで連絡を受け取る人だけ」にすると、「LINEは使わない」を選んだ人は通常の参加費になります。</small></div>
+    ${field('c.discUntil', '割引の締切（任意）', c.discUntil, { type: 'datetime-local', h: '空欄なら、締切なしで割引になります。入れると、この日時より前のお申込みだけ割引になり、過ぎると受講生の画面から自動で消えます。' })}
+    ${field('c.discCond', '割引の条件（任意）', c.discCond, { ph: '例：LINE登録者の方', h: '受講生の画面に「条件：〇〇」と出ます。対象が「LINEで連絡を受け取る人だけ」で空欄のときは「LINEに登録される方」と出ます。' })}
+    ${field('c.discPayUrl', '割引のときの支払いリンク（任意）', c.discPayUrl, { ph: '例：1,100円のPayPalの支払いリンク', h: '割引の人には、こちらのリンクが出ます。' })}</div>` : ''}
+  ${field('c.info', 'くわしいご案内（任意）', c.info, { area: 1, rows: 6, h: '受講生の画面で「講座のくわしいご案内」を押すと出ます。' })}
+  <label class="chk"><input type="checkbox" data-chk="c.open" ${c.open ? 'checked' : ''}>この講座の申込みを受け付ける</label>${alertBox()}</div>
+  ${saveBar('couSave', c.id ? twice('cdel', 'この講座を削除', 'もう一度押すと削除', `data-a="couDel" data-id="${esc(c.id)}"`) : '')}</section>`;
+}
+function sesEdit() {
+  const s = ed.s, [y, m] = ed.ym, first = new Date(Date.UTC(y, m - 1, 1)).getUTCDay(), last = new Date(Date.UTC(y, m, 0)).getUTCDate(), iso = d => `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+  return `<section class="card ${kc(s.courseId)}"><div class="hd"><h2>${esc(course(s.courseId).name)}の日時を${s.id ? 'なおす' : '追加'}</h2></div><div class="in">
+  <div class="f"><span class="lb">日にち</span><small>${s.id ? 'カレンダーの日をタップすると、その日に変わります。' : 'カレンダーの日をタップすると選べます。いくつか選ぶと、同じ時間で1日ずつ追加されます。'}</small>
+    <div class="cal"><div class="row"><button class="btn" type="button" data-a="mon" data-n="-1">前の月</button><h3>${y}年${m}月</h3><button class="btn" type="button" data-a="mon" data-n="1">次の月</button></div>
+    <div class="g">${[...W].map(w => `<span>${w}</span>`).join('')}${'<i></i>'.repeat(first)}${Array.from({ length: last }, (_, i) => { const d = iso(i + 1); return `<button type="button" data-day="${d}" aria-pressed="${s.dates.includes(d)}" aria-label="${dd(d)}" class="${d < data.today ? 'past' : ''}">${i + 1}</button>`; }).join('')}</div></div>
+    <p class="lb">${s.dates.length ? '選んだ日：' + s.dates.length + '日' : 'まだ選んでいません'}</p><div class="chips">${s.dates.map(d => `<button type="button" data-day="${d}" aria-label="${dd(d)}を取り消す">${d.slice(0, 4)}/${dd(d)} ×</button>`).join('')}</div></div>
+  ${field('s.time', '時間', s.time, { ph: '例：10:00～11:30' })}
+  <div class="f"><span class="lb">開催の形</span>${seg('s.format', s.format, [['Zoom', 'Zoom'], ['対面', '対面'], ['Zoom＋対面', 'Zoom＋対面']])}</div>
+  ${field('s.place', '会場（対面のとき）', s.place, { ph: '例：福岡市早良区　発達支援ほほえみ' })}
+  <div class="two">${field('s.capacity', '定員（人）', s.capacity || '', { num: 1, h: '決めないときは空欄で大丈夫です。\n定員になると自動で「満席」になります。' })}${field('s.deadline', '締切', s.deadline || '', { type: 'datetime-local', h: '空欄のときは、開催日の前日18:00に締め切ります。' })}</div>
+  ${field('s.note', '補足（任意）', s.note, { area: 1, h: '受講生の画面で、日時のボタンの中に出ます。' })}
+  <label class="chk"><input type="checkbox" data-chk="s.open" ${s.open ? 'checked' : ''}>申込みを受け付ける</label>${alertBox()}</div>
+  ${saveBar('sesSave')}</section>`;
+}
+
+const get = (e, k) => (e.find(x => x[0] === k) || [])[1] || '';
+const isOff = e => get(e, '状態') === 'キャンセル';
+const keyOf = e => get(e, '講座') + '｜' + (get(e, '日時ID') === NEXT ? '次の日程を知りたい' : get(e, '日時'));
+function tally(list, col) {
+  const n = {}; list.forEach(e => { const v = get(e, col) || '（なし）'; v.split('\n').forEach(x => n[x] = (n[x] || 0) + 1); });
+  const rows = Object.entries(n).sort((a, b) => b[1] - a[1]);
+  return `<div><h3>${esc(col)}</h3><table>${rows.map(([k, v]) => `<tr><td>${esc(k)}</td><td>${v}人</td></tr>`).join('') || '<tr><td>まだありません</td><td></td></tr>'}</table></div>`;
+}
+function entList() {
+  const keys = [...new Set(data.entries.map(keyOf))];
+  if (filter && !keys.includes(filter)) filter = '';
+  const list = data.entries.filter(e => !filter || keyOf(e) === filter), live = list.filter(e => !isOff(e));
+  const own = ['お名前', 'ふりがな', 'LINEのお名前', 'LINEの登録'], skip = ['日時ID', '講座', '日時', '参加費', '状態', '受付番号', '受付日時', 'お知らせメール', ...data.checks];
+  const dl = xs => xs.length ? `<dl>${xs.map(x => `<dt>${esc(x[0])}</dt><dd>${esc(x[1])}</dd>`).join('')}</dl>` : '';
+  return `${alertBox()}<div class="row sp" style="margin-bottom:14px"><div class="f" style="flex:1 1 280px"><label for="filter">表示する講座・日時</label><select id="filter" data-filter="1"><option value="">すべて</option>${keys.map(k => `<option value="${esc(k)}" ${filter === k ? 'selected' : ''}>${esc(k.replace('｜', '　'))}</option>`).join('')}</select></div><span class="row"><button class="btn" type="button" data-a="reload">新しい申込みを読み込む</button><a class="btn" href="${esc(data.sheetUrl)}" target="_blank" rel="noopener">スプレッドシートを開く</a></span></div>
+  <p style="margin-bottom:10px">申込み <span class="n">${live.length}</span>人${list.length > live.length ? `（ほかにキャンセル ${list.length - live.length}人）` : ''}　LINE確認ずみ <span class="n">${live.filter(e => get(e, 'LINE確認') === 'true').length}</span>人　入金ずみ <span class="n">${live.filter(e => get(e, '入金') === 'true').length}</span>人</p>
+  ${data.entryTotal > data.entries.length ? '<p class="mute">新しいものから表示しています。古い申込みはスプレッドシートでご覧ください。</p>' : ''}
+  ${live.length ? `<details class="card" style="padding:4px 18px 14px" ${openEnt._tally ? 'open' : ''} data-ent="_tally"><summary>集計を見る（何で知ったか・どのリンクから来たか・参加費）</summary><div class="tally">${tally(live, '何で知ったか')}${tally(live, '申込み経路')}${tally(live, 'LINEの登録')}${tally(live, '参加費')}${tally(live, 'お立場')}</div></details>` : ''}
+  ${list.length ? `<section class="card"><div class="in"><div>${list.map(e => {
+    const no = get(e, '受付番号'), off = isOff(e), bad = get(e, 'お知らせメール') === '送れませんでした', reg = get(e, 'LINEの登録');
+    const ex = x => x[1] && !own.includes(x[0]) && !skip.includes(x[0]);
+    return `<div class="it ${off ? 'off' : ''}"><div class="row"><h3>${esc(get(e, 'お名前'))} 様</h3><span class="mute">${esc(get(e, 'ふりがな'))}</span>${off ? '<span class="tag ng">キャンセル</span>' : ''}${bad ? '<span class="tag ng">お知らせメールが送れませんでした</span>' : ''}</div>
+    <p><b>${esc(get(e, '講座'))}</b><br>${esc(get(e, '日時'))}${get(e, '参加費') ? `<br><span class="mute">参加費 ${esc(get(e, '参加費'))}</span>` : ''}</p>
+    ${reg === NO_LINE ? `<p>メールで連絡：<b>${esc(get(e, 'メールアドレス'))}</b>　<span class="tag">LINEは使わない</span></p>` : `<p>LINE：<b>${esc(get(e, 'LINEのお名前'))}</b>　<span class="tag ${reg === NOT_YET ? 'ng' : 'ln'}">${reg === NOT_YET ? '未登録' : esc(reg)}</span></p>`}
+    ${off ? '' : `<div class="ck3" role="group" aria-label="チェック">${data.checks.map(k => `<button type="button" data-a="check" data-id="${esc(no + '|' + k)}" aria-pressed="${get(e, k) === 'true'}" ${busy ? 'disabled' : ''}>${esc(k)}</button>`).join('')}</div>`}
+    <details data-ent="${esc(no)}" ${openEnt[no] ? 'open' : ''}><summary>くわしく見る</summary>${dl(e.filter(ex))}<p class="mute" style="margin-top:8px">${esc(get(e, '受付日時'))}　受付番号 ${esc(no)}</p>
+    <div class="row" style="margin-top:12px">${off ? `<button class="btn" type="button" data-a="entBack" data-id="${esc(no)}">受付にもどす</button>` : twice('can' + no, 'キャンセルにする', 'もう一度押すとキャンセル', `data-a="entCancel" data-id="${esc(no)}"`)}</div></details></div>`;
+  }).join('')}</div></div></section>` : '<p>まだ申込みはありません。</p>'}`;
+}
+
+function queEdit() {
+  if (!pw.q) pw.q = data.questions.map(q => ({ column: q.column, text: q.text, type: q.type, required: q.required, options: q.options.join('\n'), follow: Object.entries(q.follow).map(([a, b]) => a + '＝' + b).join('\n') }));
+  const qs = pw.q;
+  return `${alertBox()}<p class="mute" style="margin-bottom:14px">お名前・ふりがな・LINEのお名前・LINEの登録・メールアドレスは、いつも聞きます。ここでは、そのほかの質問を直せます。</p><section class="card"><div class="in">${qs.map((q, i) => `<div class="q"><div class="row sp"><h3>質問${i + 1}${q.column ? '：' + esc(q.column) : ''}</h3><span class="row"><button class="btn" type="button" data-a="qUp" data-id="${i}" ${i ? '' : 'disabled'} aria-label="上へ">↑</button><button class="btn" type="button" data-a="qDown" data-id="${i}" ${i < qs.length - 1 ? '' : 'disabled'} aria-label="下へ">↓</button>${twice('q' + i, '削除', 'もう一度押すと削除', `data-a="qDel" data-id="${i}"`)}</span></div>
+    ${field(`q.${i}.column`, '短い名前', q.column, { h: 'スプレッドシートの見出しになります。変えると新しい列ができます。' })}${field(`q.${i}.text`, '質問文', q.text, { area: 1, rows: 2 })}
+    <div class="f"><span class="lb">答え方</span>${seg(`q.${i}.type`, q.type, [['1つ', '1つ選ぶ'], ['いくつでも', 'いくつでも選ぶ'], ['文章', '文章で書く']])}</div>
+    ${q.type === '文章' ? '' : field(`q.${i}.options`, '選択肢（1行に1つ）', q.options, { area: 1, rows: 5 }) + field(`q.${i}.follow`, 'くわしく聞く（任意）', q.follow, { area: 1, rows: 2, h: 'その選択肢を選んだ人にだけ、文字を書く欄を出します。\n「選択肢＝聞くこと」の形で、1行に1つ。例：その他＝くわしく教えてください' })}
+    <label class="chk"><input type="checkbox" data-chk="q.${i}.required" ${q.required ? 'checked' : ''}>必須にする</label></div>`).join('')}
+  <div><button class="btn" type="button" data-a="qAdd">＋ 質問を追加</button></div></div>${saveBar('qSave').replace('data-a="cancel">やめる', 'data-a="qReset">直す前にもどす')}</section>`;
+}
+
+function setView() {
+  const base = CONF.demo ? 'https://hohoemi2018.github.io/kouza/' : new URL('../', location.href).href.split(/[?#]/)[0];
+  const S = data.settings; for (const k in S) pw[k] ??= S[k];
+  return `${alertBox()}<section class="card"><div class="hd"><h2>受講生に送るリンク</h2></div><div class="in"><p class="mute">どこに載せたリンクから申込みが来たかが、スプレッドシートの「申込み経路」に自動で入ります。載せる場所に合わせて使い分けてください。${CONF.demo ? '<br>（おためし版なので、公開する予定のリンクで表示しています）' : ''}</p>
+  <div class="links">${[['ふだんのリンク', '']].concat(ROUTES).map(([t, f]) => { const u = base + (f ? '?from=' + f : ''); return `<div class="lk"><b>${esc(t)}</b><code>${esc(u)}</code><button class="btn" type="button" data-a="copy" data-id="${esc(u)}">コピー</button></div>`; }).join('')}</div></div></section>
+  <section class="card"><div class="hd"><h2>LINE</h2></div><div class="in"><p class="mute">申込みのあとに出るLINEのボタンに使います。「未登録」の方には、いつものLINEの登録ボタンが出ます。送ってもらう言葉（キーワード）は、講座ごとに「講座をなおす」で決めます。</p>
+  <div class="two">${field('w.lineName', 'いつものLINEの名前', pw.lineName)}${field('w.lineId', 'いつものLINEのID', pw.lineId, { ph: '例：@hohoemi' })}</div>
+  ${field('w.lineUrl', 'いつものLINEの登録リンク', pw.lineUrl, { ph: '例：https://lin.ee/〇〇〇' })}
+  <div class="two">${field('w.otherName', 'ほかのLINEの名前（任意）', pw.otherName, { h: '登録ずみなら、登録し直さなくてよいLINEです。' })}${field('w.otherId', 'ほかのLINEのID', pw.otherId, { ph: '例：@268vjkec' })}</div></div></section>
+  <section class="card"><div class="hd"><h2>振込先</h2></div><div class="in">${field('w.bank', '振込先（任意）', pw.bank, { area: 1, rows: 5, h: '入れると、参加費のある講座の申込みのあとの画面に「お振込みの場合」として出ます。\n受講生の画面には、申込みが終わった人にだけ出ます。' })}
+  <div><button class="btn pri" type="button" data-a="setSave" ${busy ? 'disabled' : ''}>振込先を保存する</button></div></div></section>
+  <section class="card"><div class="hd"><h2>お知らせメールと完了画面</h2></div><div class="in">${field('w.mailTo', 'お知らせメールの宛先', pw.mailTo, { h: '2つ以上のときは「,」で区切ってください。' })}${field('w.doneMessage', 'お申込みのあとに出るメッセージ', pw.doneMessage, { area: 1, rows: 6 })}
+  <div class="row"><button class="btn pri" type="button" data-a="setSave" ${busy ? 'disabled' : ''}>LINE・メールの設定を保存する</button><button class="btn" type="button" data-a="test" ${busy ? 'disabled' : ''}>テストメールを送る</button></div></div></section>
+  <section class="card"><div class="hd"><h2>パスワードを変える</h2></div><div class="in"><div class="two">${field('w.current', 'いまのパスワード', pw.current, { type: 'password', ac: 'current-password' })}${field('w.next', '新しいパスワード（8文字以上）', pw.next, { type: 'password', ac: 'new-password' })}</div><div><button class="btn" type="button" data-a="pwSave" ${busy ? 'disabled' : ''}>パスワードを変える</button></div></div></section>`;
+}
+
+/* ---- 操作 ---- */
+const root = k => ({ s: ed && ed.s, c: ed && ed.c, q: pw.q, w: pw }[k]);
+function put(path, v) { const p = path.split('.'); let o = root(p[0]); for (let i = 1; i < p.length - 1; i++) o = o[p[i]]; o[p[p.length - 1]] = v; }
+main.addEventListener('input', ev => { if (ev.target.dataset.e) put(ev.target.dataset.e, ev.target.value); });
+main.addEventListener('change', ev => { const d = ev.target.dataset; if (d.chk) put(d.chk, ev.target.checked); if (d.filter) { filter = ev.target.value; draw(); } });
+main.addEventListener('toggle', ev => { if (ev.target.dataset.ent) openEnt[ev.target.dataset.ent] = ev.target.open; }, true);
+const top0 = () => { msg = ''; sure = ''; draw(); scrollTo(0, 0); };
+const dlLocal = k => k ? k.replace(' ', 'T') : '';
+const ACT = {
+  couNew: () => { ed = { kind: 'cou', c: { name: '', word: '', lead: '', fee: '無料', payUrl: '', info: '', open: true, discOn: false, discName: '', discFee: '', discLineOnly: false, discUntil: '', discCond: '', discPayUrl: '' } }; top0(); },
+  couEdit: id => { const c = course(id), d = c.disc || {}; ed = { kind: 'cou', c: { ...c, discOn: !!d.on, discName: d.name || '', discFee: d.fee || '', discLineOnly: !!d.lineOnly, discUntil: dlLocal(d.until || ''), discCond: d.cond || '', discPayUrl: d.payUrl || '' } }; top0(); },
+  couSave: async () => { const r = await run({ action: 'admin.saveCourse', course: ed.c }, '保存しました。'); if (r) { const isNew = !ed.c.id; ed = null; top0(); if (isNew && r.id) ACT.sesNew(r.id); } },
+  couDel: async id => { if (await run({ action: 'admin.deleteCourse', id }, '削除しました。')) { ed = null; top0(); } },
+  sesNew: id => { const n = data.today.split('-').map(Number); ed = { kind: 'ses', ym: [n[0], n[1]], s: { courseId: id, dates: [], time: '', format: 'Zoom', place: '', note: '', capacity: '', deadline: '', open: true } }; top0(); },
+  sesEdit: id => { const s = data.sessions.find(x => x.id === id), d = s.date.split('-').map(Number); ed = { kind: 'ses', ym: [d[0], d[1]], s: { ...s, dates: [s.date], capacity: s.capacity || '', deadline: dlLocal(s.deadlineText ? s.deadline : '') } }; top0(); },
+  sesSave: async () => { const r = await run({ action: 'admin.saveSession', session: { ...ed.s, capacity: String(ed.s.capacity || '').normalize('NFKC').replace(/人/g, '') } }, '保存しました。受講生の画面に反映されます。'); if (r) { ed = null; top0(); } },
+  sesOpen: async id => { const s = data.sessions.find(x => x.id === id); if (await run({ action: 'admin.saveSession', session: { ...s, dates: [s.date], deadline: s.deadlineText ? dlLocal(s.deadline) : '', open: !s.open } }, s.open ? '受付を止めました。' : '受付を再開しました。')) draw(); },
+  sesDel: async id => { if (await run({ action: 'admin.deleteSession', id }, '削除しました。')) draw(); },
+  mon: (id, b) => { const d = new Date(Date.UTC(ed.ym[0], ed.ym[1] - 1 + Number(b.dataset.n), 1)); ed.ym = [d.getUTCFullYear(), d.getUTCMonth() + 1]; draw(); },
+  cancel: () => { ed = null; top0(); },
+  reload: async () => { if (await run({ action: 'admin.data' }, '読み込みました。')) draw(); },
+  check: async id => { const [receipt, column] = id.split('|'), e = data.entries.find(x => get(x, '受付番号') === receipt); if (await run({ action: 'admin.setCheck', receipt, column, value: get(e, column) !== 'true' })) draw(); },
+  entCancel: async id => { if (await run({ action: 'admin.setStatus', receipt: id, status: 'キャンセル' }, 'キャンセルにしました。')) draw(); },
+  entBack: async id => { if (await run({ action: 'admin.setStatus', receipt: id, status: '受付' }, '受付にもどしました。')) draw(); },
+  qAdd: () => { pw.q.push({ column: '', text: '', type: '1つ', options: '', follow: '', required: false }); draw(); },
+  qDel: id => { pw.q.splice(id, 1); draw(); },
+  qUp: id => { const i = +id; [pw.q[i - 1], pw.q[i]] = [pw.q[i], pw.q[i - 1]]; draw(); },
+  qDown: id => { const i = +id; [pw.q[i + 1], pw.q[i]] = [pw.q[i], pw.q[i + 1]]; draw(); },
+  qReset: () => { delete pw.q; top0(); },
+  qSave: async () => { if (await run({ action: 'admin.saveQuestions', questions: pw.q }, '保存しました。受講生の画面に反映されます。')) { delete pw.q; draw(); } },
+  setSave: async () => { const k = ['mailTo', 'doneMessage', 'lineName', 'lineUrl', 'lineId', 'otherName', 'otherId', 'bank']; if (await run({ action: 'admin.saveSettings', settings: Object.fromEntries(k.map(x => [x, pw[x]])) }, '保存しました。')) { k.forEach(x => delete pw[x]); draw(); } },
+  test: async () => { const r = await run({ action: 'admin.testMail' }); if (r) { toast(r.to + ' に送りました。'); draw(); } },
+  pwSave: async () => { if (await run({ action: 'admin.changePassword', current: pw.current, next: pw.next }, 'パスワードを変えました。')) { delete pw.current; delete pw.next; draw(); } },
+  copy: async id => { try { await navigator.clipboard.writeText(id); toast('コピーしました。'); } catch (e) { toast('コピーできませんでした。リンクを長押しして選んでください。'); } },
+  logout: async () => { await api({ action: 'admin.logout', token }); setToken(''); data = null; ed = null; msg = ''; pw = {}; draw(); }
+};
+document.addEventListener('click', ev => {
+  const b = ev.target.closest('button'); if (!b) return; const d = b.dataset;
+  if (d.sure && sure !== d.sure) { sure = d.sure; return draw(); }
+  sure = '';
+  if (d.tab) { tab = d.tab; ed = null; return top0(); }
+  if (d.seg) { put(d.seg, d.v === 'true' ? true : d.v === 'false' ? false : d.v); return draw(); }
+  if (d.day) { const a = ed.s.dates; ed.s.dates = ed.s.id ? [d.day] : (a.includes(d.day) ? a.filter(x => x !== d.day) : a.concat(d.day)).sort(); return draw(); }
+  if (d.a && ACT[d.a] && !busy) ACT[d.a](d.id, b);
+});
+token ? refresh() : draw();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>講座のお申込み｜発達支援ほほえみ</title>
+<meta name="description" content="参加したい講座と日時をボタンで選んで、そのままお申込みいただけます。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="講座のお申込み｜発達支援ほほえみ">
+<meta property="og:description" content="参加したい講座と日時をボタンで選んで、そのままお申込みいただけます。">
+<meta property="og:locale" content="ja_JP">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+/* 色と文字は「コース選びナビ」「講座 予約申込み」とそろえています */
+:root{color-scheme:light dark;--bg:light-dark(#F8F2E7,#1D1915);--card:light-dark(#FFFDF8,#28221D);--ink:light-dark(#4A3628,#F2E7DA);--mute:light-dark(#76655A,#C2B2A2);--line:light-dark(#E6D9C4,#41372E);--pri:light-dark(#7A4E37,#E3AE8A);--priInk:light-dark(#FFFFFF,#2A1C12);--soft:light-dark(#F2E8D8,#332B24);--hi:light-dark(#FFF4DC,#3A2F22);--err:light-dark(#B3261E,#FFB4A9);--errbg:light-dark(#FCE8E4,#4A2521);--sh:0 1px 2px rgba(90,60,30,.08),0 8px 22px rgba(90,60,30,.08);
+--g0:light-dark(#D5EFE6,#1F4A3E);--t0:light-dark(#1E6A54,#BFEBDC);--g1:light-dark(#FBE7AE,#4E4018);--t1:light-dark(#765609,#F6DE9A);--g2:light-dark(#E6DDF7,#3A3058);--t2:light-dark(#55408D,#DACDF7);--g3:light-dark(#F8D9D2,#55302A);--t3:light-dark(#943E30,#F5C9BF);--g4:light-dark(#D9E7F6,#22364E);--t4:light-dark(#2B5FA8,#C3DAF5);
+--lg:#06C755;--lgInk:#FFFFFF}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Zen Maru Gothic","Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic",sans-serif;font-weight:500;overflow-x:clip;word-break:auto-phrase}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--t4);outline-offset:2px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(25px,6vw,34px);font-weight:900;line-height:1.3;text-wrap:balance;outline:none}
+h2{font-size:20px;font-weight:900;line-height:1.4;text-wrap:pretty}
+header{max-width:760px;margin:0 auto;padding:16px max(4vw,16px) 0;font-weight:700;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header a{color:var(--mute);font-size:14px}
+main{max-width:760px;margin:0 auto;padding:14px max(4vw,16px) 130px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;list-style:none;margin:0 0 22px;padding:0;font-size:13px;font-weight:700;color:var(--mute)}
+.steps li{border-top:6px solid var(--line);padding-top:6px;border-radius:3px}
+.steps .on{border-color:var(--pri);color:var(--ink)}
+.lead{color:var(--mute);margin:6px 0 18px;white-space:pre-line}
+.card{background:var(--card);border-radius:20px;box-shadow:var(--sh);overflow:clip;margin-bottom:18px}
+.ch{background:var(--g,var(--soft));color:var(--t,var(--ink));padding:14px 20px;display:grid;gap:4px}
+.ch p{font-size:15px;line-height:1.6}
+.fee{display:inline-block;justify-self:start;font-weight:900;font-size:14px;border-radius:999px;padding:1px 12px;background:var(--card);color:var(--t,var(--ink))}
+.fee.e{background:var(--t3);color:var(--card)}
+.early{display:grid;gap:2px;justify-items:start}.early small{font-size:14.5px;line-height:1.6}
+.k0{--g:var(--g0);--t:var(--t0)}.k1{--g:var(--g1);--t:var(--t1)}.k2{--g:var(--g2);--t:var(--t2)}.k3{--g:var(--g3);--t:var(--t3)}.k4{--g:var(--g4);--t:var(--t4)}
+.in{padding:18px 20px 22px;display:grid;gap:24px}
+fieldset{border:0;margin:0;padding:0;display:grid;gap:10px}
+legend,.lb{font-weight:700;padding:0;white-space:pre-line}
+legend{margin-bottom:10px}
+.need,.any{display:inline-block;font-size:13px;font-weight:700;border-radius:6px;padding:0 8px;margin-left:8px;white-space:nowrap;vertical-align:1px}
+.need{background:var(--errbg);color:var(--err)}.any{background:var(--soft);color:var(--mute)}
+.opt{display:grid;grid-template-columns:28px 1fr;gap:12px;align-items:center;width:100%;min-height:52px;text-align:left;padding:11px 14px;border-radius:14px;border:2px solid var(--line);background:var(--card)}
+.ck{width:26px;height:26px;border-radius:50%;border:2.5px solid var(--line);display:grid;place-items:center}
+[role=checkbox] .ck{border-radius:8px}
+.ck::after{content:"";width:11px;height:6px;border:solid transparent;border-width:0 0 3px 3px;transform:translateY(-2px) rotate(-45deg)}
+.opt[aria-checked=true]{border-color:var(--pri);background:var(--hi)}
+.opt[aria-checked=true] .ck{background:var(--pri);border-color:var(--pri)}
+.opt[aria-checked=true] .ck::after{border-color:var(--card)}
+.opt[disabled]{opacity:.6;cursor:not-allowed}
+.opt strong{font-size:18px;font-weight:900}
+.opt small{display:block;font-size:15px;line-height:1.65}
+.tag{display:inline-block;font-size:13px;font-weight:700;border-radius:6px;padding:0 8px;margin-left:8px;background:var(--soft);vertical-align:3px}
+.tag.full{background:var(--errbg);color:var(--err)}.tag.few{background:var(--g1);color:var(--t1)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.more{display:grid;gap:6px;margin:-2px 0 4px 18px;padding-left:14px;border-left:3px solid var(--line)}
+.more label{font-weight:700;font-size:15px}
+details{border-top:1.5px solid var(--line);padding-top:12px}
+summary{cursor:pointer;font-weight:700;min-height:32px}
+details p{white-space:pre-line;font-size:15px;margin-top:6px}
+input,textarea{width:100%;min-height:50px;padding:10px 14px;border-radius:12px;border:2px solid var(--line);background:var(--card);font-size:17px}
+textarea{min-height:110px;resize:vertical}
+input:focus,textarea:focus{border-color:var(--pri);outline:none}
+.f{display:grid;gap:6px}
+.f small,fieldset>small{color:var(--mute);font-size:14px;line-height:1.55;white-space:pre-line}
+.bad input,.bad textarea,.bad .opt{border-color:var(--err)}
+.e{color:var(--err);font-weight:700;font-size:15px}
+.e:empty{display:none}
+.alert{background:var(--errbg);color:var(--err);font-weight:700;border-radius:14px;padding:14px 18px;margin-bottom:16px}
+.bar{position:fixed;inset:auto 0 0;background:var(--card);border-top:1.5px solid var(--line);padding:10px max(4vw,16px) calc(10px + env(safe-area-inset-bottom,0px))}
+.bar>div{max-width:728px;margin:0 auto;display:flex;gap:10px;align-items:center}
+.btn{min-height:54px;padding:10px 22px;border-radius:999px;border:2px solid var(--line);background:var(--card);font-weight:700;font-size:16px;white-space:nowrap}
+.btn.pri{flex:1;background:var(--pri);border-color:var(--pri);color:var(--priInk);font-size:18px;font-weight:900}
+.btn[disabled]{opacity:.55;cursor:not-allowed}
+dl{margin:0;display:grid;grid-template-columns:8.5em 1fr;gap:10px 14px}
+dt{color:var(--mute);font-size:15px;font-weight:700}
+dd{margin:0;white-space:pre-line;overflow-wrap:anywhere}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.card>.row{background:var(--soft);padding:8px 12px 8px 20px}
+.fix{min-height:44px;padding:6px 18px;border-radius:999px;border:2px solid currentColor;background:none;font-weight:700;white-space:nowrap}
+.done{text-align:center;padding:26px 20px;background:var(--g0);color:var(--t0);border-radius:20px;margin-bottom:18px}
+.done b{display:block;font-size:30px;font-weight:900;letter-spacing:.04em}
+.lcard{border:3px solid var(--lg)}
+.lcard .in{gap:14px}
+.lbtn{display:flex;align-items:center;justify-content:center;gap:10px;min-height:60px;padding:10px 20px;border-radius:999px;background:var(--lg);color:var(--lgInk);font-weight:900;font-size:18px;text-decoration:none;text-align:center;line-height:1.4}
+.lbtn i{font-style:normal;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--lgInk);color:#0A8A3C;font-size:16px;flex:none}
+.small{font-size:14px;color:var(--mute);white-space:pre-line}
+.pcard{border:3px solid var(--pri)}.bank{border-top:1.5px solid var(--line);padding-top:12px}.bank h3{font-size:17px;font-weight:900;margin-bottom:4px}.bank p{white-space:pre-line;overflow-wrap:anywhere}.pcard .in{gap:12px}.feeline{font-size:20px;font-weight:900}
+.pbtn{display:flex;align-items:center;justify-content:center;min-height:60px;padding:10px 20px;border-radius:999px;background:var(--pri);color:var(--priInk);font-weight:900;font-size:18px;text-decoration:none}
+.msg{white-space:pre-line}
+.load{display:grid;gap:12px}.load i{height:118px;border-radius:18px;background:var(--soft);animation:p 1.2s ease-in-out infinite alternate}
+@keyframes p{to{opacity:.45}}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+footer{max-width:760px;margin:0 auto;padding:0 max(4vw,16px) 120px;color:var(--mute);font-size:14px;line-height:1.9}
+footer a{color:inherit}
+@media(max-width:520px){dl{grid-template-columns:1fr;gap:2px}dd{margin-bottom:10px}.in{padding:16px 16px 20px}.btn{padding:10px 18px}}
+@media(max-width:370px){.grid2{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><span>発達支援ほほえみ</span><a href="#otoiawase">お問い合わせ</a></header>
+<main id="main" aria-live="polite">
+  <h1>講座のお申込み</h1>
+  <p class="lead">講座と日時を読み込んでいます。</p>
+  <div class="load"><i></i><i></i></div>
+</main>
+<footer id="otoiawase">お問い合わせ　発達支援ほほえみ　安部知世<br>電話 <a href="tel:08052438873">080-5243-8873</a>　メール <a href="mailto:hohoemi2018@gmail.com">hohoemi2018@gmail.com</a><br>LINE @hohoemi　ホームページ <a href="https://www.hohoemi-care.com/">hohoemi-care.com</a></footer>
+<div class="bar" id="bar" hidden><div><button class="btn" id="back" type="button">もどる</button><button class="btn pri" id="next" type="button">つぎへ</button></div></div>
+<noscript>この画面を使うには、ブラウザのJavaScriptをオンにしてください。</noscript>
+<script src="config.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id), main = $('main');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const CONF = window.YOYAKU || {}, NEXT = '次回', KEY = 'hohoemi-kouza', DONE = 'hohoemi-kouza-done', NOT_YET = '未登録', NO_LINE = 'LINEは使わない';
+const STEPS = ['講座と日時', 'あなたについて', '確認'];
+const W = '日月火水木金土';
+const newId = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now() + '-' + Math.random().toString(36).slice(2, 12));
+const PERSON = [
+  { k: 'name', t: 'お名前', ac: 'name' },
+  { k: 'kana', t: 'ふりがな', h: 'ひらがなで入れてください。', ac: 'off' }
+];
+const LINE_NAME = { k: 'lineName', t: 'LINEのお名前', h: 'LINEのプロフィールに出ているお名前を、そのまま入れてください（絵文字もそのままで大丈夫です）。\nご連絡のとき、このお名前でお探しします。', ac: 'off' };
+const fresh = () => ({ step: 0, courseId: '', sessionId: '', person: {}, answers: {}, more: {}, rid: newId(), from: st ? st.from : '', ref: st ? st.ref : '' });
+let data = null, st = null, errs = {}, note = '', sending = false;
+st = fresh();
+try { const s = JSON.parse(sessionStorage.getItem(KEY)); if (s && typeof s === 'object' && s.person) st = { ...fresh(), ...s }; } catch (e) { }
+const keep = () => { try { sessionStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { } };
+
+/* ---- どこから来たか（リンクの ?from=〇〇 と、リンク元） ---- */
+{
+  const q = new URLSearchParams(location.search), f = (q.get('from') || (q.get('fbclid') ? 'meta' : '')).slice(0, 30);
+  if (f) st.from = f;
+  try { const u = new URL(document.referrer); if (u.hostname && u.hostname !== location.hostname && !st.ref) st.ref = u.hostname; } catch (e) { }
+}
+
+/* ---- 通信 ---- */
+let seq = 0; const wait = {};
+if (CONF.demo) addEventListener('message', e => { const m = e.data; if (m && m.yoyakuReply && wait[m.yoyakuReply]) { wait[m.yoyakuReply](m.body); delete wait[m.yoyakuReply]; } else if (m && m.yoyakuReload && st.step === 0 && !$('again')) load(); });
+async function api(body) {
+  if (CONF.demo) return new Promise(r => { const id = ++seq; wait[id] = r; parent.postMessage({ yoyakuCall: id, body }, '*'); });
+  const c = new AbortController(), t = setTimeout(() => c.abort(), 60000);
+  try { const r = await fetch(CONF.api, { method: 'POST', body: JSON.stringify(body), signal: c.signal }); return await r.json(); }
+  finally { clearTimeout(t); }
+}
+
+/* ---- 部品 ---- */
+const course = id => data.courses.find(c => c.id === id);
+const ses = () => { const c = course(st.courseId); return c && c.sessions.find(s => s.id === st.sessionId); };
+const chosen = () => !!course(st.courseId) && (st.sessionId === NEXT || !!ses());
+const day = d => { const x = new Date(d + 'T00:00:00Z'), y = x.getUTCFullYear(); return (y !== new Date().getFullYear() ? y + '年' : '') + (x.getUTCMonth() + 1) + '月' + x.getUTCDate() + '日（' + W[x.getUTCDay()] + '）'; };
+const where = s => s.format + (s.place && s.place !== s.format ? '・' + s.place : '');
+const when = s => s ? `${day(s.date)} ${s.time}\n${where(s)}` : '次の日程を知りたい\n（今回の日時は都合が合わない）';
+const until = k => { const d = day(k.slice(0, 10)), t = k.slice(11); return t === '23:59' ? d : d + ' ' + t; };
+const feeHtml = c => { const d = c.disc; return d ? `<div class="early"><span class="fee e">${esc(d.name)}　${esc(d.fee)}</span><small>${d.until ? esc(until(d.until)) + 'までのお申込み<br>' : ''}${d.cond ? '条件：' + esc(d.cond) + '<br>' : ''}${c.fee ? '通常の参加費　' + esc(c.fee) : ''}</small></div>` : c.fee ? `<span class="fee">参加費　${esc(c.fee)}</span>` : ''; };
+const discFor = (c, reg) => c.disc && !(c.disc.lineOnly && reg === NO_LINE);
+const feeText = (c, reg) => { const d = c.disc; if (discFor(c, reg)) return `${d.name} ${d.fee}${d.cond ? '（条件：' + d.cond + '）' : ''}${d.until ? '\n' + until(d.until) + 'までのお申込み' : ''}${c.fee ? '\n通常の参加費 ' + c.fee : ''}`; return d && c.fee ? `通常 ${c.fee}\n（LINEを使わない方は「${d.name}」の対象外です）` : c.fee; };
+const need = r => r ? '<span class="need">必須</span>' : '<span class="any">任意</span>';
+const opt = (on, attrs, html, off, multi) => `<button type="button" class="opt" role="${multi ? 'checkbox' : 'radio'}" aria-checked="${on}" ${attrs}${off ? ' disabled' : ''}><span class="ck"></span><span>${html}</span></button>`;
+const arr = v => Array.isArray(v) ? v : v ? [v] : [];
+const lineLabel = (o, c) => o === NOT_YET ? '<strong>未登録</strong><small>お申込みのあとに、登録のボタンが出ます。</small>'
+  : o === NO_LINE ? `<strong>LINEは使わない</strong><small>ご連絡はメールでお送りします。${c && c.disc && c.disc.lineOnly && c.fee ? `「${esc(c.disc.name)}」の対象外となり、参加費は通常の${esc(c.fee)}です。` : ''}</small>`
+  : `<strong>${esc(o)}</strong> に登録済み`;
+const field = (f, req) => { const e = errs[f.k] || '', v = st.person[f.k] || ''; return `<div class="f ${e ? 'bad' : ''}" data-err="${f.k}"><label class="lb" for="p-${f.k}">${f.t}${need(req)}</label>${f.h ? `<small>${esc(f.h)}</small>` : ''}<input id="p-${f.k}" data-f="${f.k}" autocomplete="${f.ac}" ${f.type ? `type="${f.type}" inputmode="${f.type}"` : ''} value="${esc(v)}" maxlength="${f.max || 80}" ${e ? 'aria-invalid="true"' : ''}><p class="e">${esc(e)}</p></div>`; };
+
+/* ---- 画面 ---- */
+function head(title, lead) {
+  return `<ol class="steps" aria-label="お申込みの流れ">${STEPS.map((s, i) => `<li class="${i <= st.step ? 'on' : ''}"${i === st.step ? ' aria-current="step"' : ''}>${s}</li>`).join('')}</ol>
+  <h1 tabindex="-1">${title}</h1><p class="lead">${lead}</p>${note ? `<div class="alert" role="alert">${esc(note)}</div>` : ''}`;
+}
+const fset = (k, legend, req, body, multi, help) => { const e = errs[k] || ''; return `<fieldset role="${multi ? 'group' : 'radiogroup'}" class="${e ? 'bad' : ''}" data-err="${esc(k)}"><legend>${esc(legend)}${need(req)}</legend>${help ? `<small>${esc(help)}</small>` : ''}${body}<p class="e">${esc(e)}</p></fieldset>`; };
+function qHtml() {
+  return data.questions.map((q, i) => {
+    const v = arr(st.answers[q.column]), multi = q.type === 'いくつでも', e = errs['q/' + q.column] || '';
+    if (q.type === '文章') return `<div class="f ${e ? 'bad' : ''}" data-err="q/${esc(q.column)}"><label class="lb" for="q-${i}">${esc(q.text)}${need(q.required)}</label><textarea id="q-${i}" data-text="${i}" maxlength="1000">${esc(v[0])}</textarea><p class="e">${esc(e)}</p></div>`;
+    const short = q.options.length > 2 && q.options.every(o => o.length <= 8 && !q.follow[o]);
+    const body = q.options.map((o, j) => {
+      const on = v.includes(o), b = opt(on, `data-q="${i}" data-o="${j}"`, esc(o), false, multi);
+      const f = on && q.follow[o] ? `<div class="more"><label for="m-${i}-${j}">${esc(q.follow[o])}<span class="any">任意</span></label><input id="m-${i}-${j}" data-more="${i}" data-o="${j}" value="${esc(((st.more[q.column] || {})[o]) || '')}" maxlength="300" autocomplete="off"></div>` : '';
+      return b + f;
+    }).join('');
+    return fset('q/' + q.column, q.text + (multi ? '（いくつでも）' : ''), q.required, short ? `<div class="grid2">${body}</div>` : body, multi);
+  }).join('');
+}
+const views = [
+  () => head('講座と日時を選んでください', '参加したい日時のボタンを押してください。') + data.courses.map((c, i) => `<section class="card k${i % 5}"><div class="ch"><h2>${esc(c.name)}</h2>${c.lead ? `<p>${esc(c.lead)}</p>` : ''}${feeHtml(c)}</div><div class="in">
+    ${fset('ses/' + c.id, '日時', true, c.sessions.map(s => opt(st.courseId === c.id && st.sessionId === s.id, `data-ses="${esc(s.id)}" data-c="${esc(c.id)}"`,
+      `<strong>${day(s.date)}</strong>${s.state === 'full' ? '<span class="tag full">満席</span>' : s.state === 'few' ? '<span class="tag few">残りわずか</span>' : ''}<small>${esc(s.time)}　${esc(where(s))}</small>${s.note ? `<small>${esc(s.note)}</small>` : ''}`, s.state === 'full')).join('')
+      + opt(st.courseId === c.id && st.sessionId === NEXT, `data-ses="${NEXT}" data-c="${esc(c.id)}"`, c.sessions.length ? '<strong>この日は都合が合わない</strong><small>次の日程が決まったら、LINEでお知らせします。</small>' : '<strong>次の日程を知りたい</strong><small>いま募集中の日時はありません。次の日程が決まったら、LINEでお知らせします。</small>'))}
+    ${c.info ? `<details data-open="${esc(c.id)}"><summary>講座のくわしいご案内</summary><p>${esc(c.info)}</p></details>` : ''}</div></section>`).join(''),
+
+  () => { const noLine = st.person.lineReg === NO_LINE; return head('あなたについて教えてください', 'ご連絡はLINEでお送りします。LINEを使わない方は、メールでお送りします。') + `<form class="card" id="form" novalidate><div class="in">${PERSON.map(f => field(f, 1)).join('')}
+  ${fset('lineReg', 'LINEに登録済みですか？', true, data.lineOptions.map(o => opt(st.person.lineReg === o, `data-line="${esc(o)}"`, lineLabel(o, course(st.courseId)))).join(''))}
+  ${noLine ? '' : field(LINE_NAME, 1)}
+  ${qHtml()}
+  ${field({ k: 'email', t: 'メールアドレス', h: noLine ? 'ご連絡はこのメールアドレスにお送りします。' : 'LINEで連絡がつかないときだけ使います。', ac: 'email', type: 'email', max: 200 }, noLine)}
+  <div class="hp" aria-hidden="true"><label>ホームページ<input id="website" tabindex="-1" autocomplete="off"></label></div></div></form>`; },
+
+  () => {
+    const c = course(st.courseId), p = st.person;
+    const ans = data.questions.map(q => { const v = arr(st.answers[q.column]).filter(Boolean); if (!v.length) return ''; const m = v.map(o => ((st.more[q.column] || {})[o] || '').trim() ? o + '（' + st.more[q.column][o].trim() + '）' : o); return `<dt>${esc(q.column)}</dt><dd>${esc(m.join('\n'))}</dd>`; }).join('');
+    return head('この内容でお申込みしますか？', 'まちがいがなければ、下の「申込む」を押してください。')
+      + `<section class="card"><div class="row"><h2>講座と日時</h2><button class="fix" type="button" data-go="0">なおす</button></div><div class="in"><dl><dt>講座</dt><dd><b>${esc(c.name)}</b></dd><dt>日時</dt><dd>${esc(when(ses()))}</dd>${feeText(c, p.lineReg) ? `<dt>参加費</dt><dd>${esc(feeText(c, p.lineReg))}</dd>` : ''}</dl></div></section>`
+      + `<section class="card"><div class="row"><h2>あなたについて</h2><button class="fix" type="button" data-go="1">なおす</button></div><div class="in"><dl><dt>お名前</dt><dd>${esc(p.name)}（${esc(p.kana)}）</dd>${p.lineReg === NO_LINE ? '' : `<dt>LINEのお名前</dt><dd>${esc(p.lineName)}</dd>`}<dt>LINEの登録</dt><dd>${esc(p.lineReg === NOT_YET ? '未登録' : p.lineReg === NO_LINE ? 'LINEは使わない（メールで連絡）' : '「' + p.lineReg + '」に登録済み')}</dd>${ans}${p.email ? `<dt>メールアドレス</dt><dd>${esc(p.email)}</dd>` : ''}</dl></div></section>`;
+  }
+];
+
+function draw(focus) {
+  const open = [...main.querySelectorAll('details[open]')].map(d => d.dataset.open);
+  main.innerHTML = views[st.step]();
+  main.querySelectorAll('details').forEach(d => d.open = open.includes(d.dataset.open));
+  bar(); keep();
+  if (focus) { scrollTo(0, 0); main.querySelector('h1').focus({ preventScroll: true }); }
+}
+function bar() {
+  $('bar').hidden = false; $('back').hidden = st.step === 0; $('back').disabled = sending;
+  const n = $('next'); n.disabled = sending || (st.step === 0 && !chosen());
+  n.textContent = sending ? '送信しています…' : st.step === 2 ? '申込む' : st.step === 1 ? '確認へ' : 'つぎへ';
+}
+function go(step, push = true) { st.step = step; errs = {}; note = ''; draw(true); if (push) try { history.pushState({ step }, ''); } catch (e) { } }
+
+/* ---- 入力のたすけ ---- */
+const TIDY = {
+  email: s => s.normalize('NFKC').replace(/\s/g, ''),
+  kana: s => s.normalize('NFKC').trim().replace(/[ァ-ヶ]/g, c => String.fromCharCode(c.charCodeAt(0) - 96)).replace(/\s+/g, ' '),
+  name: s => s.trim().replace(/\s+/g, ' ')
+};
+const tidy = (k, v) => (TIDY[k] || (s => s.trim()))(v || '');
+function checkPerson() {
+  const p = st.person, e = {};
+  ['name', 'kana', 'lineName', 'email'].forEach(k => p[k] = tidy(k, p[k]));
+  PERSON.forEach(f => { if (!p[f.k]) e[f.k] = '入力してください。'; });
+  if (p.lineReg === NO_LINE) { p.lineName = ''; if (!p.email) e.email = 'LINEを使わない方は、ご連絡のためにメールアドレスを入れてください。'; }
+  else if (!p.lineName) e.lineName = '入力してください。';
+  if (!e.kana && !/^[ぁ-ゖー・\s]+$/.test(p.kana)) e.kana = 'ひらがなで入力してください。';
+  if (!data.lineOptions.includes(p.lineReg)) e.lineReg = 'どれか1つを選んでください。';
+  if (p.email && !/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(p.email)) e.email = 'メールアドレスの形をご確認ください。';
+  data.questions.forEach(q => { if (q.required && !arr(st.answers[q.column]).filter(x => String(x).trim()).length) e['q/' + q.column] = q.type === '文章' ? '入力してください。' : '選んでください。'; });
+  return e;
+}
+function showErrs(e) { errs = e; draw(); const el = main.querySelector('.bad'); if (el) { el.scrollIntoView({ block: 'center' }); (el.querySelector('input,textarea,button:not([disabled])') || el).focus({ preventScroll: true }); } }
+
+/* ---- 操作 ---- */
+main.addEventListener('click', ev => {
+  const b = ev.target.closest('button'); if (!b || b.id === 'again') return; const d = b.dataset;
+  if (d.go) return go(+d.go);
+  let sel;
+  if (d.ses) { st.courseId = d.c; st.sessionId = d.ses; note = ''; sel = `[data-ses="${CSS.escape(d.ses)}"][data-c="${CSS.escape(d.c)}"]`; }
+  else if (d.line) { st.person.lineReg = d.line; delete errs.lineReg; sel = `[data-line="${CSS.escape(d.line)}"]`; }
+  else if (d.q) {
+    const q = data.questions[d.q], o = q.options[d.o]; let v = arr(st.answers[q.column]);
+    if (q.type === 'いくつでも') v = v.includes(o) ? v.filter(x => x !== o) : q.options.filter(x => v.includes(x) || x === o);
+    else v = v[0] === o && !q.required ? [] : [o];
+    st.answers[q.column] = v; delete errs['q/' + q.column]; sel = `[data-q="${d.q}"][data-o="${d.o}"]`;
+  } else return;
+  const y = b.getBoundingClientRect().top;
+  draw(); const n = main.querySelector('button' + sel); if (n) { scrollBy(0, n.getBoundingClientRect().top - y); n.focus({ preventScroll: true }); }
+});
+main.addEventListener('input', ev => {
+  const t = ev.target, d = t.dataset;
+  const clear = k => { if (!errs[k]) return; delete errs[k]; const w = main.querySelector(`[data-err="${CSS.escape(k)}"]`); if (w) { w.classList.remove('bad'); const e = w.querySelector('.e'); if (e) e.textContent = ''; } t.removeAttribute('aria-invalid'); };
+  if (d.f) { st.person[d.f] = t.value; clear(d.f); }
+  else if (d.text) { st.answers[data.questions[d.text].column] = t.value; clear('q/' + data.questions[d.text].column); }
+  else if (d.more) { const q = data.questions[d.more]; (st.more[q.column] ||= {})[q.options[d.o]] = t.value; }
+  else return; keep();
+});
+main.addEventListener('change', ev => { const d = ev.target.dataset; if (d.f) { ev.target.value = st.person[d.f] = tidy(d.f, ev.target.value); keep(); } });
+main.addEventListener('submit', ev => ev.preventDefault());
+$('back').onclick = () => go(st.step - 1);
+addEventListener('popstate', ev => { if (data && !sending && !$('again') && ev.state && ev.state.step !== undefined && ev.state.step <= 2) go(Math.min(ev.state.step, chosen() ? 2 : 0), false); });
+$('next').onclick = () => {
+  if (st.step === 0) return chosen() && go(1);
+  if (st.step === 1) { st.website = ($('website') || {}).value || ''; const e = checkPerson(); return Object.keys(e).length ? showErrs(e) : go(2); }
+  send();
+};
+async function send() {
+  if (sending) return; sending = true; note = ''; main.querySelectorAll('.fix').forEach(b => b.disabled = true); bar();
+  const answers = {}, more = {};
+  data.questions.forEach(q => {
+    const v = st.answers[q.column]; if (v && v.length) answers[q.column] = v;
+    const m = {}; arr(v).forEach(o => { const t = ((st.more[q.column] || {})[o] || '').trim(); if (q.follow[o] && t) m[o] = t; });
+    if (Object.keys(m).length) more[q.column] = m;
+  });
+  const body = { courseId: st.courseId, sessionId: st.sessionId, person: st.person, answers, more, from: st.from || '', ref: st.ref || '' };
+  const now = JSON.stringify(body); if (st.sent && st.sent !== now) st.rid = newId(); // 内容を直したあとは、新しい申込みとして送る
+  st.sent = now; keep();
+  let r;
+  try { r = await api({ action: 'apply', requestId: st.rid, website: st.website, ...body }); }
+  catch (e) { r = { ok: false, code: 'NET', message: '通信がうまくいきませんでした。電波のよいところで、もう一度「申込む」を押してください。同じ申込みが二重に入ることはありません。' }; }
+  sending = false;
+  if (r.ok) {
+    const done = { ...r, lineReg: st.person.lineReg, lineName: st.person.lineName, email: st.person.email };
+    try { sessionStorage.setItem(DONE, JSON.stringify(done)); sessionStorage.removeItem(KEY); history.replaceState(null, ''); } catch (e) { }
+    st = fresh(); return finish(done);
+  }
+  if (r.code === 'SESSION' || r.code === 'COURSE') { await load(true); if (!chosen()) st.sessionId = ''; }
+  st.step = { SESSION: 0, COURSE: 0, PERSON: 1 }[r.code] ?? 2; errs = {}; note = r.message; draw(true);
+}
+
+/* ---- 申込みのあと：LINEのボタン ---- */
+const msgUrl = (id, w) => 'https://line.me/R/oaMessage/' + id + '/?' + encodeURIComponent(w);
+function finish(r) {
+  const L = data.line, other = L.other && r.lineReg === L.other.name, yet = r.lineReg === NOT_YET, noLine = r.lineReg === NO_LINE;
+  const word = esc(r.word), id = esc(other ? L.other.id : L.id), tgt = ' target="_blank" rel="noopener"', ltgt = CONF.demo ? tgt : '';
+  const pp = /(^|\.)paypal\.(me|com)$/i.test((() => { try { return new URL(r.payUrl).hostname; } catch (e) { return ''; } })());
+  const pay = r.payUrl || r.bank ? `<section class="card pcard"><div class="in"><h2>${noLine ? '' : 'つぎに、'}参加費のお支払い</h2><p class="feeline">${esc(r.fee)}</p>
+  ${r.payUrl ? `<a class="pbtn" href="${esc(r.payUrl)}"${tgt}>${pp ? 'PayPalでお支払い' : 'お支払いページを開く'}</a>
+  <p class="small">${pp ? 'PayPalのアカウントでお支払いいただけます。' : ''}お支払いのページは別の画面で開きます。</p>` : ''}
+  ${r.bank ? `<div class="bank"><h3>お振込みの場合</h3><p>${esc(r.bank)}</p></div>` : ''}</div></section>` : '';
+  const contact = noLine
+    ? `<section class="card"><div class="in"><h2>ご連絡はメールでお送りします</h2><p>${r.next ? '次の日程のお知らせ' : 'Zoomのご案内など'}は、<b>${esc(r.email)}</b> にお送りします。</p><p class="small">メールが届かないときは、迷惑メールのフォルダもご確認ください。</p></div></section>`
+    : `<section class="card lcard"><div class="in"><h2>${pay ? 'まず、' : 'さいごに、'}${yet ? `LINEに登録して「${word}」と送ってください` : `LINEで「${word}」と送ってください`}</h2>
+  <p>${r.next ? '次の日程のお知らせ' : 'Zoomのご案内など'}は、${esc(other ? L.other.name : L.name)}のLINEでお送りします。</p>
+  ${yet && L.url ? `<a class="lbtn" href="${esc(L.url)}"${ltgt}><i>1</i>${esc(L.name)}のLINEに登録する</a>` : ''}
+  <a class="lbtn" href="${esc(msgUrl(other ? L.other.id : L.id, r.word))}"${ltgt}>${yet ? '<i>2</i>' : ''}「${word}」と送る</a>
+  <p class="small">ボタンを押すとLINEが開き、「${word}」の文字が入った画面になります。そのまま送信してください。\nうまく開かないときは、LINEで「${id}」を検索して${yet ? '友だち追加し、' : ''}「${word}」とメッセージを送ってください。</p></div></section>`;
+  $('bar').hidden = true;
+  main.innerHTML = `<div class="done"><h1 tabindex="-1">お申込みを受け付けました</h1><p>受付番号</p><b>${esc(r.receipt)}</b></div>
+  ${contact}${pay}
+  <section class="card"><div class="in"><dl><dt>講座</dt><dd><b>${esc(r.course)}</b></dd><dt>日時</dt><dd>${esc(r.session)}</dd>${r.fee ? `<dt>参加費</dt><dd>${esc(r.fee)}</dd>` : ''}${noLine ? `<dt>メールアドレス</dt><dd>${esc(r.email)}</dd>` : `<dt>LINEのお名前</dt><dd>${esc(r.lineName)}</dd>`}</dl></div></section>
+  <section class="card"><div class="in"><p class="msg">${esc(data.doneMessage)}</p><button class="btn" type="button" id="again">はじめの画面へもどる</button></div></section>`;
+  scrollTo(0, 0); main.querySelector('h1').focus({ preventScroll: true });
+  $('again').onclick = () => { try { sessionStorage.removeItem(DONE); } catch (e) { } st = fresh(); load(); };
+}
+
+/* ---- はじまり ---- */
+async function load(quiet) {
+  let r;
+  try { r = await api({ action: 'list' }); } catch (e) { r = { ok: false, message: '講座と日時を読み込めませんでした。電波のよいところで、もう一度お試しください。' }; }
+  if (!r.ok) {
+    if (quiet) return;
+    $('bar').hidden = true;
+    main.innerHTML = `<h1>講座のお申込み</h1><div class="alert" role="alert" style="margin-top:16px">${esc(r.message)}</div><button class="btn" type="button" id="retry">もう一度読み込む</button>`;
+    $('retry').onclick = () => load(); return;
+  }
+  data = r.data;
+  if (!chosen()) { st.courseId = course(st.courseId) ? st.courseId : ''; st.sessionId = ''; st.step = 0; }
+  if (!data.lineOptions.includes(st.person.lineReg)) delete st.person.lineReg;
+  if (quiet) return;
+  let done = null; try { done = JSON.parse(sessionStorage.getItem(DONE)); } catch (e) { }
+  if (done && done.receipt) return finish(done);
+  if (!data.courses.length) { $('bar').hidden = true; main.innerHTML = '<h1>講座のお申込み</h1><p class="lead">ただいま受付中の講座はありません。</p>'; return; }
+  draw(); try { history.replaceState({ step: st.step }, ''); } catch (e) { }
+}
+load();
+}
+</script>
+</body>
+</html>
