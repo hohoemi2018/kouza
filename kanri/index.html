@@ -50,6 +50,11 @@ input:focus,textarea:focus,select:focus{border-color:var(--pri);outline:none}
 .seg button{min-height:46px;padding:7px 16px;border-radius:12px;border:2px solid var(--line);background:var(--card);font-weight:700}
 .seg [aria-pressed=true]{border-color:var(--pri);background:var(--pri);color:var(--priInk)}
 .ck3{display:flex;flex-wrap:wrap;gap:8px}
+.badge{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;margin-left:6px;border-radius:999px;background:#D9480F;color:#fff;font-size:13px;font-weight:900;vertical-align:1px}
+.wait{border:3px solid #F0A04B}.wait h2{color:#B4540A}.wait .in{gap:12px}
+.wt{display:grid;gap:4px;padding:12px 0;border-top:1.5px solid var(--line)}.wt .row{gap:10px;flex-wrap:wrap;align-items:center}
+.btn.ok{border-color:var(--t0);color:var(--t0);background:var(--g0)}
+.allok{color:var(--t0);font-weight:700;margin-bottom:12px}
 .ck3 button{min-height:44px;padding:6px 14px 6px 10px;border-radius:12px;border:2px solid var(--line);background:var(--card);font-weight:700;display:inline-flex;gap:8px;align-items:center}
 .ck3 button::before{content:"";width:20px;height:20px;border-radius:6px;border:2.5px solid var(--line);flex:none}
 .ck3 [aria-pressed=true]{border-color:var(--t0);background:var(--g0);color:var(--t0)}
@@ -134,7 +139,8 @@ const saveBar = (a, extra = '') => `<div class="save"><button class="btn pri big
 function draw() {
   $('hd').hidden = !token || !data;
   if (!token || !data) { if (!token) login(); return; }
-  $('nav').innerHTML = Object.entries(TABS).map(([k, t]) => `<button type="button" data-tab="${k}" ${k === tab ? 'aria-current="page"' : ''}>${t}</button>`).join('');
+  const nw = waiting().length;
+  $('nav').innerHTML = Object.entries(TABS).map(([k, t]) => `<button type="button" data-tab="${k}" ${k === tab ? 'aria-current="page"' : ''}>${t}${k === 'ent' && nw ? `<span class="badge" aria-label="LINE確認がまだの方 ${nw}人">${nw}</span>` : ''}</button>`).join('');
   const act = document.activeElement && document.activeElement.id, y = scrollY;
   main.innerHTML = ed ? { ses: sesEdit, cou: couEdit }[ed.kind]() : { ses: sesList, ent: entList, que: queEdit, set: setView }[tab]();
   scrollTo(0, y); if (act && $(act)) $(act).focus({ preventScroll: true });
@@ -199,6 +205,20 @@ function sesEdit() {
 
 const get = (e, k) => (e.find(x => x[0] === k) || [])[1] || '';
 const isOff = e => get(e, '状態') === 'キャンセル';
+// LINEで連絡を受け取る人のうち、「LINE確認」にチェックがない人（キャンセルはのぞく）
+const waiting = () => data && data.entries ? data.entries.filter(e => !isOff(e) && get(e, 'LINEの登録') && get(e, 'LINEの登録') !== NO_LINE && get(e, 'LINE確認') !== 'true') : [];
+const mailBtn = (e, no) => get(e, 'メールアドレス') ? twice('mail' + no, '✉ メールを送る', 'もう一度押すと送ります', `data-a="sendMail" data-id="${esc(no)}" ${busy ? 'disabled' : ''}`) : '';
+const mailState = e => get(e, '受付メール') ? `<span class="tag ${/^送れません/.test(get(e, '受付メール')) ? 'ng' : 'ok'}">受付メール ${esc(get(e, '受付メール'))}</span>` : '';
+function waitBox() {
+  const w = waiting();
+  if (!data.entries.length) return '';
+  if (!w.length) return '<p class="allok">✓ LINE確認がまだの方はいません</p>';
+  return `<section class="card wait"><div class="in"><h2>⚠ LINE確認がまだの方　<span class="n">${w.length}</span>人</h2>
+  <p class="mute">LINEで「言葉」が届いていたら <b>LINE確認</b> を押してください。見つからない方には <b>メールを送る</b> で、LINEの送り方とお支払いの案内をお送りできます（毎朝、この一覧をメールでもお知らせします）。</p>
+  ${w.map(e => { const no = get(e, '受付番号'), reg = get(e, 'LINEの登録'); return `<div class="wt"><div class="row"><b>${esc(get(e, 'お名前'))} 様</b><span>LINE：<b>${esc(get(e, 'LINEのお名前'))}</b></span><span class="tag ${reg === NOT_YET ? 'ng' : 'ln'}">${esc(reg)}</span>${mailState(e)}</div>
+  <p class="mute">${esc(get(e, '講座'))}　${esc(get(e, '日時'))}<br>受付 ${esc(get(e, '受付日時'))}　受付番号 ${esc(no)}</p>
+  <div class="row"><button class="btn ok" type="button" data-a="check" data-id="${esc(no + '|LINE確認')}" ${busy ? 'disabled' : ''}>✓ LINE確認</button>${mailBtn(e, no)}</div></div>`; }).join('')}</div></section>`;
+}
 const keyOf = e => get(e, '講座') + '｜' + (get(e, '日時ID') === NEXT ? '次の日程を知りたい' : get(e, '日時'));
 function tally(list, col) {
   const n = {}; list.forEach(e => { const v = get(e, col) || '（なし）'; v.split('\n').forEach(x => n[x] = (n[x] || 0) + 1); });
@@ -209,9 +229,9 @@ function entList() {
   const keys = [...new Set(data.entries.map(keyOf))];
   if (filter && !keys.includes(filter)) filter = '';
   const list = data.entries.filter(e => !filter || keyOf(e) === filter), live = list.filter(e => !isOff(e));
-  const own = ['お名前', 'ふりがな', 'LINEのお名前', 'LINEの登録'], skip = ['日時ID', '講座', '日時', '参加費', '状態', '受付番号', '受付日時', 'お知らせメール', ...data.checks];
+  const own = ['お名前', 'ふりがな', 'LINEのお名前', 'LINEの登録'], skip = ['日時ID', '講座', '日時', '参加費', '状態', '受付番号', '受付日時', 'お知らせメール', '受付メール', ...data.checks];
   const dl = xs => xs.length ? `<dl>${xs.map(x => `<dt>${esc(x[0])}</dt><dd>${esc(x[1])}</dd>`).join('')}</dl>` : '';
-  return `${alertBox()}<div class="row sp" style="margin-bottom:14px"><div class="f" style="flex:1 1 280px"><label for="filter">表示する講座・日時</label><select id="filter" data-filter="1"><option value="">すべて</option>${keys.map(k => `<option value="${esc(k)}" ${filter === k ? 'selected' : ''}>${esc(k.replace('｜', '　'))}</option>`).join('')}</select></div><span class="row"><button class="btn" type="button" data-a="reload">新しい申込みを読み込む</button><a class="btn" href="${esc(data.sheetUrl)}" target="_blank" rel="noopener">スプレッドシートを開く</a></span></div>
+  return `${alertBox()}${waitBox()}<div class="row sp" style="margin-bottom:14px"><div class="f" style="flex:1 1 280px"><label for="filter">表示する講座・日時</label><select id="filter" data-filter="1"><option value="">すべて</option>${keys.map(k => `<option value="${esc(k)}" ${filter === k ? 'selected' : ''}>${esc(k.replace('｜', '　'))}</option>`).join('')}</select></div><span class="row"><button class="btn" type="button" data-a="reload">新しい申込みを読み込む</button><a class="btn" href="${esc(data.sheetUrl)}" target="_blank" rel="noopener">スプレッドシートを開く</a></span></div>
   <p style="margin-bottom:10px">申込み <span class="n">${live.length}</span>人${list.length > live.length ? `（ほかにキャンセル ${list.length - live.length}人）` : ''}　LINE確認ずみ <span class="n">${live.filter(e => get(e, 'LINE確認') === 'true').length}</span>人　入金ずみ <span class="n">${live.filter(e => get(e, '入金') === 'true').length}</span>人</p>
   ${data.entryTotal > data.entries.length ? '<p class="mute">新しいものから表示しています。古い申込みはスプレッドシートでご覧ください。</p>' : ''}
   ${live.length ? `<details class="card" style="padding:4px 18px 14px" ${openEnt._tally ? 'open' : ''} data-ent="_tally"><summary>集計を見る（何で知ったか・どのリンクから来たか・参加費）</summary><div class="tally">${tally(live, '何で知ったか')}${tally(live, '申込み経路')}${tally(live, 'LINEの登録')}${tally(live, '参加費')}${tally(live, 'お立場')}</div></details>` : ''}
@@ -223,7 +243,8 @@ function entList() {
     ${reg === NO_LINE ? `<p>メールで連絡：<b>${esc(get(e, 'メールアドレス'))}</b>　<span class="tag">LINEは使わない</span></p>` : `<p>LINE：<b>${esc(get(e, 'LINEのお名前'))}</b>　<span class="tag ${reg === NOT_YET ? 'ng' : 'ln'}">${reg === NOT_YET ? '未登録' : esc(reg)}</span></p>`}
     ${off ? '' : `<div class="ck3" role="group" aria-label="チェック">${data.checks.map(k => `<button type="button" data-a="check" data-id="${esc(no + '|' + k)}" aria-pressed="${get(e, k) === 'true'}" ${busy ? 'disabled' : ''}>${esc(k)}</button>`).join('')}</div>`}
     <details data-ent="${esc(no)}" ${openEnt[no] ? 'open' : ''}><summary>くわしく見る</summary>${dl(e.filter(ex))}<p class="mute" style="margin-top:8px">${esc(get(e, '受付日時'))}　受付番号 ${esc(no)}</p>
-    <div class="row" style="margin-top:12px">${off ? `<button class="btn" type="button" data-a="entBack" data-id="${esc(no)}">受付にもどす</button>` : twice('can' + no, 'キャンセルにする', 'もう一度押すとキャンセル', `data-a="entCancel" data-id="${esc(no)}"`)}</div></details></div>`;
+    ${get(e, '受付メール') ? `<p style="margin-top:6px">${mailState(e)}</p>` : ''}
+    <div class="row" style="margin-top:12px">${off ? '' : mailBtn(e, no)}${off ? `<button class="btn" type="button" data-a="entBack" data-id="${esc(no)}">受付にもどす</button>` : twice('can' + no, 'キャンセルにする', 'もう一度押すとキャンセル', `data-a="entCancel" data-id="${esc(no)}"`)}</div></details></div>`;
   }).join('')}</div></div></section>` : '<p>まだ申込みはありません。</p>'}`;
 }
 
@@ -276,6 +297,7 @@ const ACT = {
   cancel: () => { ed = null; top0(); },
   reload: async () => { if (await run({ action: 'admin.data' }, '読み込みました。')) draw(); },
   check: async id => { const [receipt, column] = id.split('|'), e = data.entries.find(x => get(x, '受付番号') === receipt); if (await run({ action: 'admin.setCheck', receipt, column, value: get(e, column) !== 'true' })) draw(); },
+  sendMail: async id => { if (await run({ action: 'admin.sendMail', receipt: id }, 'メールを送りました。')) draw(); },
   entCancel: async id => { if (await run({ action: 'admin.setStatus', receipt: id, status: 'キャンセル' }, 'キャンセルにしました。')) draw(); },
   entBack: async id => { if (await run({ action: 'admin.setStatus', receipt: id, status: '受付' }, '受付にもどしました。')) draw(); },
   qAdd: () => { pw.q.push({ column: '', text: '', type: '1つ', options: '', follow: '', required: false }); draw(); },

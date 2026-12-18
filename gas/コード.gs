@@ -26,7 +26,7 @@ var COL = {
   question: ['列名', '質問文', '選び方', '必須', '選択肢', 'くわしく聞く', '表示順'],
   setting: ['項目', '内容'],
   entryHead: ['受付番号', '受付日時', '状態', '講座', '日時', '参加費', 'お名前', 'ふりがな', 'LINEのお名前', 'LINEの登録'],
-  entryTail: ['メールアドレス', '申込み経路'].concat(CHECKS, ['お知らせメール', '日時ID'])
+  entryTail: ['メールアドレス', '申込み経路'].concat(CHECKS, ['お知らせメール', '受付メール', '日時ID'])
 };
 
 /* 申込み経路：リンクの最後に付ける ?from=〇〇 と、記録される名前 */
@@ -130,6 +130,7 @@ function route_(req) {
     case 'admin.saveSession': return locked_(function () { return saveSession_(req.session || {}); });
     case 'admin.deleteSession': return locked_(function () { return deleteSession_(req.id); });
     case 'admin.saveQuestions': return locked_(function () { return saveQuestions_(req.questions || []); });
+    case 'admin.sendMail': return locked_(function () { return sendMailByAdmin_(req.receipt); });
     case 'admin.setStatus': return locked_(function () { return setStatus_(req.receipt, req.status); });
     case 'admin.setCheck': return locked_(function () { return setCheck_(req.receipt, req.column, req.value); });
     case 'admin.saveSettings': return locked_(function () { return saveSettings_(req.settings || {}); });
@@ -251,6 +252,12 @@ function apply_(req) {
     mailState = '送れませんでした';
   }
   try { markMail_(result.receipt, mailState); } catch (err2) { console.error(err2); }
+
+  // 「未登録」「LINEは使わない」の人には、受付メールを自動で送る（LINEに登録済みの人には送らない）
+  var reg = row['LINEの登録'];
+  if ((reg === NOT_YET || reg === NO_LINE) && row['メールアドレス']) {
+    sendApplicantMail_(row, { next: result.next, fee: result.fee, payUrl: result.payUrl, bank: result.bank, word: result.word, lineReg: reg }, 'auto');
+  }
   return result;
 }
 
@@ -276,6 +283,15 @@ function check_(req) {
     throw userError_('お申込みが見つかりませんでした。受付番号とふりがなをご確認ください。', 'CHECK');
   }
 
+  var info = infoFor_(row);
+  return {
+    ok: true, receipt: receipt, course: row['講座'], session: row['日時'], fee: info.fee, payUrl: info.payUrl, next: info.next,
+    bank: info.bank, word: info.word, lineReg: info.lineReg, canceled: row['状態'] === CANCEL
+  };
+}
+
+/** 申込みシートの1行から、参加費・支払いリンク・振込先・LINEで送る言葉を出す（完了画面と同じ内容） */
+function infoFor_(row) {
   var next = row['日時ID'] === NEXT, courses = readCourses_();
   var s = next ? null : find_(readSessions_(), row['日時ID']);
   var c = (s && find_(courses, s.courseId)) || courses.filter(function (x) { return x.name === row['講座']; })[0] || null;
@@ -284,10 +300,10 @@ function check_(req) {
   if (c && !next) pay = (c.disc.name && label.indexOf(c.disc.name) === 0 && c.disc.payUrl) ? c.disc.payUrl : c.payUrl;
   var reg = row['LINEの登録'] || '';
   return {
-    ok: true, receipt: receipt, course: row['講座'], session: row['日時'], fee: label, payUrl: pay, next: next,
+    next: next, fee: label, payUrl: pay,
     bank: !next && (pay || (label && !/無料/.test(label))) ? setting_(SETTING_KEYS.bank) : '',
     word: reg === NO_LINE ? '' : wordOf_(c || {}) + (next ? NEXT_WORD : ''),
-    lineReg: reg, canceled: row['状態'] === CANCEL
+    lineReg: reg
   };
 }
 
@@ -361,8 +377,11 @@ function notify_(row, questions, word) {
   questions.forEach(function (q) {
     answerColumns_(q).forEach(function (k) { if (row[k]) b.push('　' + k + '：' + String(row[k]).replace(/\n/g, '／')); });
   });
+  var waiting = 0; try { waiting = lineWaiting_().length; } catch (e) { }
   b.push('', '■ 申込み経路（どのリンクから来たか）：' + row['申込み経路'], '',
     word ? 'LINEで「' + word + '」が届いたら、スプレッドシートの「LINE確認」にチェックを入れてください。' : 'LINEを使わない方です。ご連絡はメール（' + row['メールアドレス'] + '）でお願いします。このメールに返信すると届きます。',
+    (row['LINEの登録'] === NOT_YET || row['LINEの登録'] === NO_LINE) ? 'この方には、受付メール（LINEの送り方・お支払い）を自動でお送りしています。' : '',
+    waiting ? '\nいま、LINE確認がまだの方：' + waiting + '人（管理者ページ ' + SITE + 'kanri/ の「申込み」で見られます）' : '',
     SpreadsheetApp.getActiveSpreadsheet().getUrl());
   var head = row['日時ID'] === NEXT ? '【次回の日程希望】' : '【講座申込み】';
   var mail = {
@@ -393,6 +412,116 @@ function markMail_(receipt, state) {
   var t = table_(SHEET.entry), col = t.head.indexOf('お知らせメール');
   if (col < 0) return;
   t.rows.forEach(function (r) { if (r['受付番号'] === receipt) t.sheet.getRange(r._row, col + 1).setValue(state); });
+}
+
+/* ================= 申込んだ人への受付メール ================= */
+
+var SITE = 'https://hohoemi2018.github.io/kouza/';
+
+/** 受付メールの件名と本文。kind：auto＝申込みのすぐあと（未登録・LINEは使わない）／manual＝管理者ページから */
+function applicantMail_(row, info, kind) {
+  var reg = info.lineReg || row['LINEの登録'], noLine = reg === NO_LINE, yet = reg === NOT_YET, L = lineInfo_();
+  var other = L.other && reg === L.other.name, acct = other ? L.other : { name: L.name, id: L.id };
+  var no = row['受付番号'], w = info.word;
+  var subject = '【発達支援ほほえみ】' + (kind === 'manual' && !noLine ? 'LINEでのご連絡のお願い' : info.next ? '次の日程のご希望を受け付けました' : 'お申込みを受け付けました') + '（受付番号 ' + no + '）';
+  var b = [row['お名前'] + ' 様', ''];
+  if (kind === 'manual' && !noLine) {
+    b.push('講座にお申込みいただき、ありがとうございます。', 'LINEで「' + w + '」のメッセージが、まだこちらで確認できていないため、メールでご案内いたします。');
+  } else {
+    b.push('講座にお申込みいただき、ありがとうございます。', '下記の内容で受け付けました。');
+  }
+  b.push('', '■ 受付番号：' + no, '■ 講座：' + row['講座'], '■ 日時：' + row['日時']);
+  if (info.fee) b.push('■ 参加費：' + info.fee);
+  b.push('');
+  if (noLine) {
+    b.push('【ご連絡について】', (info.next ? '次の日程が決まりましたら' : 'Zoomのご案内などは') + '、このメールアドレスにお送りします。');
+  } else {
+    var send = 'https://line.me/R/oaMessage/' + acct.id + '/?' + encodeURIComponent(w);
+    b.push('【LINEで「' + w + '」と送ってください】', (info.next ? '次の日程のお知らせ' : 'Zoomのご案内など') + 'は、' + acct.name + 'のLINEでお送りします。');
+    if (yet && L.url) b.push('① 友だち追加：' + L.url, '② 「' + w + '」と送る：' + send);
+    else b.push('「' + w + '」と送る：' + send);
+    b.push('（スマホで押すとLINEが開き、「' + w + '」の文字が入った画面になります。そのまま送信してください）',
+      'うまく開かないときは、LINEで「' + acct.id + '」を検索して' + (yet ? '友だち追加し、' : '') + '「' + w + '」と送ってください。');
+    if (kind === 'manual') b.push('', 'すでに送ってくださった方は、お申込みのときのLINEのお名前と、いまのLINEのお名前がちがうことがあります。お手数ですが、このメールにご返信で、いまのLINEのお名前をお知らせください。');
+  }
+  if (info.payUrl || info.bank) {
+    b.push('', '【参加費のお支払い】');
+    if (info.fee) b.push(info.fee);
+    if (info.payUrl) b.push('PayPalでのお支払い：' + info.payUrl, '（PayPalのアカウントでお支払いいただけます）');
+    if (info.bank) b.push('お振込みの場合：', info.bank);
+  }
+  b.push('', '【お申込み内容の確認】', SITE + 'kakunin/', '（受付番号と、ふりがなで探せます）',
+    '使い方ガイド：' + SITE + 'tsukaikata/',
+    '', 'ご不明な点は、このメールにご返信ください。', '', '発達支援ほほえみ　安部知世');
+  return { subject: subject, body: b.join('\n') };
+}
+
+/** 受付メールを送って、申込みシートの「受付メール」に記録する */
+function sendApplicantMail_(row, info, kind) {
+  var state;
+  try {
+    var m = applicantMail_(row, info, kind);
+    MailApp.sendEmail({ to: row['メールアドレス'], name: '発達支援ほほえみ', replyTo: mailTo_().split(',')[0], subject: m.subject, body: m.body });
+    state = '送信済み ' + Utilities.formatDate(new Date(), TZ, 'M/d HH:mm') + (kind === 'manual' ? '（手動）' : '（自動）');
+  } catch (err) {
+    console.error(err && err.stack || err);
+    state = '送れませんでした ' + Utilities.formatDate(new Date(), TZ, 'M/d HH:mm');
+  }
+  try { markApplicantMail_(row['受付番号'], state); } catch (err2) { console.error(err2); }
+  return state;
+}
+
+function markApplicantMail_(receipt, state) {
+  var col = ensureEntryCol_('受付メール', 'お知らせメール'), t = table_(SHEET.entry);
+  t.rows.forEach(function (r) { if (r['受付番号'] === receipt) t.sheet.getRange(r._row, col).setNumberFormat('@').setValue(state); });
+}
+
+/** 申込みシートに列がなければ、after の列のうしろに足す。列の番号（1から）を返す */
+function ensureEntryCol_(name, after) {
+  var sh = sheet_(SHEET.entry), head = sheetHead_(SHEET.entry), i = head.indexOf(name);
+  if (i >= 0) return i + 1;
+  var a = head.indexOf(after);
+  if (a < 0) { sh.getRange(1, head.length + 1).setValue(name).setFontWeight('bold').setBackground('#F2E8D8'); return head.length + 1; }
+  sh.insertColumnAfter(a + 1);
+  sh.getRange(1, a + 2).setValue(name).setFontWeight('bold').setBackground('#F2E8D8');
+  return a + 2;
+}
+
+/** 管理者ページの「メールを送る」 */
+function sendMailByAdmin_(receipt) {
+  var row = table_(SHEET.entry).rows.filter(function (r) { return receipt && r['受付番号'] === receipt; })[0];
+  if (!row) throw userError_('この申込みが見つかりません。画面を開き直してください。');
+  if (row['状態'] === CANCEL) throw userError_('キャンセルした申込みには送れません。');
+  if (!row['メールアドレス']) throw userError_('この方はメールアドレスが入っていません。');
+  var state = sendApplicantMail_(row, infoFor_(row), 'manual');
+  if (state.indexOf('送信済み') !== 0) throw userError_('メールを送れませんでした。1日に送れる数をこえた可能性があります。明日もう一度お試しください。');
+  return { ok: true, state: state, data: adminData_() };
+}
+
+/* ================= LINE確認がまだの人 ================= */
+
+/** LINEで連絡を受け取る人のうち、「LINE確認」にチェックがない人（キャンセルはのぞく） */
+function lineWaiting_() {
+  return table_(SHEET.entry).rows.filter(function (r) {
+    return r['受付番号'] && r['状態'] !== CANCEL && r['LINEの登録'] && r['LINEの登録'] !== NO_LINE && String(r['LINE確認']) !== 'true';
+  });
+}
+
+/** 毎日1回（時間で動くトリガー）：LINE確認がまだの人を、安部さんにメールでお知らせ。いなければ送らない */
+function dailyLineCheck() {
+  var list = lineWaiting_();
+  if (!list.length) return;
+  var b = ['LINE確認がまだの方が ' + list.length + '人 います。', '',
+    'LINEで「言葉」が届いているか、LINEのお名前で探してください。',
+    '・見つかったら → 管理者ページで「LINE確認」を押す',
+    '・見つからないとき → 管理者ページの「メールを送る」で、LINEの送り方をメールでお送りできます', '',
+    '管理者ページ：' + SITE + 'kanri/', ''];
+  list.forEach(function (r, i) {
+    b.push((i + 1) + '. ' + r['お名前'] + ' 様（LINE：' + (r['LINEのお名前'] || '—') + '／' + r['LINEの登録'] + '）',
+      '　' + r['講座'] + '　' + r['日時'],
+      '　受付 ' + r['受付日時'] + '　受付番号 ' + r['受付番号'] + (r['受付メール'] ? '　受付メール：' + r['受付メール'] : ''));
+  });
+  MailApp.sendEmail({ to: mailTo_(), name: '講座申込み', subject: '【LINE確認がまだの方】' + list.length + '人（' + Utilities.formatDate(new Date(), TZ, 'M/d') + '）', body: b.join('\n') });
 }
 
 /* ================= 管理者のページ ================= */
