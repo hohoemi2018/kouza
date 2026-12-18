@@ -93,6 +93,9 @@ dd{margin:0;white-space:pre-line;overflow-wrap:anywhere}
 .lbtn{display:flex;align-items:center;justify-content:center;gap:10px;min-height:60px;padding:10px 20px;border-radius:999px;background:var(--lg);color:var(--lgInk);font-weight:900;font-size:18px;text-decoration:none;text-align:center;line-height:1.4}
 .lbtn i{font-style:normal;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--lgInk);color:#0A8A3C;font-size:16px;flex:none}
 .small{font-size:14px;color:var(--mute);white-space:pre-line}
+.mine{border:2px solid var(--pri)}.mine .in{gap:12px;padding:14px 18px 16px}
+.sub{font-size:18px;font-weight:900;margin:22px 0 10px}
+.cancel{background:var(--errbg);color:var(--err);font-weight:700;border-radius:12px;padding:10px 14px}
 .qr{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center;background:var(--soft);border-radius:16px;padding:14px}
 .qr img{width:150px;height:150px;image-rendering:pixelated;background:#fff;border-radius:10px;display:block}
 .qr b{display:block;font-size:17px;margin-bottom:4px}
@@ -117,7 +120,7 @@ footer a{color:inherit}
   <p class="lead">講座と日時を読み込んでいます。</p>
   <div class="load"><i></i><i></i></div>
 </main>
-<footer id="otoiawase">お問い合わせ　発達支援ほほえみ　安部知世<br>電話 <a href="tel:08052438873">080-5243-8873</a>　メール <a href="mailto:hohoemi2018@gmail.com">hohoemi2018@gmail.com</a><br>LINE @hohoemi　ホームページ <a href="https://www.hohoemi-care.com/">hohoemi-care.com</a></footer>
+<footer id="otoiawase">お問い合わせ　発達支援ほほえみ　安部知世<br>電話 <a href="tel:08052438873">080-5243-8873</a>　メール <a href="mailto:hohoemi2018@gmail.com">hohoemi2018@gmail.com</a><br>LINE @hohoemi　ホームページ <a href="https://www.hohoemi-care.com/">hohoemi-care.com</a><br><a href="./?kakunin=1">お申込み内容の確認はこちら</a></footer>
 <div class="bar" id="bar" hidden><div><button class="btn" id="back" type="button">もどる</button><button class="btn pri" id="next" type="button">つぎへ</button></div></div>
 <noscript>この画面を使うには、ブラウザのJavaScriptをオンにしてください。</noscript>
 <script src="config.js"></script>
@@ -139,6 +142,13 @@ let data = null, st = null, errs = {}, note = '', sending = false;
 st = fresh();
 try { const s = JSON.parse(sessionStorage.getItem(KEY)); if (s && typeof s === 'object' && s.person) st = { ...fresh(), ...s }; } catch (e) { }
 const keep = () => { try { sessionStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { } };
+
+/* ---- この端末でお申込みした講座（お申込み内容の確認用。180日たったら消える） ---- */
+const HIST = 'hohoemi-kouza-history', KEEP_DAYS = 180;
+const hist = () => { try { const a = JSON.parse(localStorage.getItem(HIST)), lim = Date.now() - KEEP_DAYS * 864e5; return Array.isArray(a) ? a.filter(x => x && x.receipt && (x.savedAt || 0) > lim) : []; } catch (e) { return []; } };
+const remember = d => { try { const a = hist().filter(x => x.receipt !== d.receipt); a.unshift({ ...d, savedAt: Date.now() }); localStorage.setItem(HIST, JSON.stringify(a.slice(0, 20))); } catch (e) { } };
+const mineCard = () => { const n = hist().length; return n ? `<section class="card mine"><div class="in"><p><b>お申込み済みの講座があります</b>（${n}件）<br><span class="small">LINEの案内やお支払いの方法を、もう一度見られます。</span></p><button class="btn" type="button" data-mine>お申込み内容を見る</button></div></section>` : ''; };
+const DEVICE = /iPhone|Android.+Mobile/i.test(navigator.userAgent) ? 'スマホ' : /iPad|Android/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) ? 'タブレット' : 'パソコン';
 
 /* ---- どこから来たか（リンクの ?from=〇〇 と、リンク元） ---- */
 {
@@ -196,7 +206,7 @@ function qHtml() {
   }).join('');
 }
 const views = [
-  () => head('講座と日時を選んでください', '参加したい日時のボタンを押してください。') + data.courses.map((c, i) => `<section class="card k${i % 5}"><div class="ch"><h2>${esc(c.name)}</h2>${c.lead ? `<p>${esc(c.lead)}</p>` : ''}${feeHtml(c)}</div><div class="in">
+  () => head('講座と日時を選んでください', '参加したい日時のボタンを押してください。') + mineCard() + data.courses.map((c, i) => `<section class="card k${i % 5}"><div class="ch"><h2>${esc(c.name)}</h2>${c.lead ? `<p>${esc(c.lead)}</p>` : ''}${feeHtml(c)}</div><div class="in">
     ${fset('ses/' + c.id, '日時', true, c.sessions.map(s => opt(st.courseId === c.id && st.sessionId === s.id, `data-ses="${esc(s.id)}" data-c="${esc(c.id)}"`,
       `<strong>${day(s.date)}</strong>${s.state === 'full' ? '<span class="tag full">満席</span>' : s.state === 'few' ? '<span class="tag few">残りわずか</span>' : ''}<small>${esc(s.time)}　${esc(where(s))}</small>${s.note ? `<small>${esc(s.note)}</small>` : ''}`, s.state === 'full')).join('')
       + opt(st.courseId === c.id && st.sessionId === NEXT, `data-ses="${NEXT}" data-c="${esc(c.id)}"`, c.sessions.length ? '<strong>この日は都合が合わない</strong><small>次の日程が決まったら、LINEでお知らせします。</small>' : '<strong>次の日程を知りたい</strong><small>いま募集中の日時はありません。次の日程が決まったら、LINEでお知らせします。</small>'))}
@@ -257,6 +267,8 @@ function showErrs(e) { errs = e; draw(); const el = main.querySelector('.bad'); 
 main.addEventListener('click', ev => {
   const b = ev.target.closest('button'); if (!b || b.id === 'again') return; const d = b.dataset;
   if (d.go) return go(+d.go);
+  if ('mine' in d) return showCheck();
+  if ('hist' in d) { const x = hist()[+d.hist]; return x ? finish(x, true) : showCheck(); }
   let sel;
   if (d.ses) { st.courseId = d.c; st.sessionId = d.ses; note = ''; sel = `[data-ses="${CSS.escape(d.ses)}"][data-c="${CSS.escape(d.c)}"]`; }
   else if (d.line) { st.person.lineReg = d.line; delete errs.lineReg; sel = `[data-line="${CSS.escape(d.line)}"]`; }
@@ -304,6 +316,7 @@ async function send() {
   if (r.ok) {
     const done = { ...r, lineReg: st.person.lineReg, lineName: st.person.lineName, email: st.person.email };
     try { sessionStorage.setItem(DONE, JSON.stringify(done)); sessionStorage.removeItem(KEY); history.replaceState(null, ''); } catch (e) { }
+    if (r.receipt && r.receipt !== '-') remember(done);
     st = fresh(); return finish(done);
   }
   if (r.code === 'SESSION' || r.code === 'COURSE') { await load(true); if (!chosen()) st.sessionId = ''; }
@@ -327,7 +340,16 @@ function drawQrs() {
   s.onload = go; s.onerror = () => imgs.forEach(im => im.remove());
   document.head.appendChild(s);
 }
-function finish(r) {
+function finish(r, fromCheck) {
+  if (r.canceled) {
+    $('bar').hidden = true;
+    main.innerHTML = `<h1 tabindex="-1">お申込み内容</h1><p class="lead">受付番号 ${esc(r.receipt)}</p>
+  <section class="card"><div class="in"><p class="cancel">このお申込みは取り消されています。</p><dl><dt>講座</dt><dd><b>${esc(r.course)}</b></dd><dt>日時</dt><dd>${esc(r.session)}</dd></dl>
+  <p class="small">ご不明な点は、下のお問い合わせ先までご連絡ください。</p></div></section>
+  <button class="btn" type="button" id="again">確認の画面へもどる</button>`;
+    scrollTo(0, 0); main.querySelector('h1').focus({ preventScroll: true });
+    $('again').onclick = () => showCheck(); return;
+  }
   const L = data.line, other = L.other && r.lineReg === L.other.name, yet = r.lineReg === NOT_YET, noLine = r.lineReg === NO_LINE;
   const word = esc(r.word), id = esc(other ? L.other.id : L.id), tgt = ' target="_blank" rel="noopener"', ltgt = CONF.demo ? tgt : '';
   const sendUrl = msgUrl(other ? L.other.id : L.id, r.word);
@@ -337,7 +359,7 @@ function finish(r) {
   <p class="small">${pp ? 'PayPalのアカウントでお支払いいただけます。' : ''}お支払いのページは別の画面で開きます。</p>` : ''}
   ${r.bank ? `<div class="bank"><h3>お振込みの場合</h3><p>${esc(r.bank)}</p></div>` : ''}</div></section>` : '';
   const contact = noLine
-    ? `<section class="card"><div class="in"><h2>ご連絡はメールでお送りします</h2><p>${r.next ? '次の日程のお知らせ' : 'Zoomのご案内など'}は、<b>${esc(r.email)}</b> にお送りします。</p><p class="small">メールが届かないときは、迷惑メールのフォルダもご確認ください。</p></div></section>`
+    ? `<section class="card"><div class="in"><h2>ご連絡はメールでお送りします</h2><p>${r.next ? '次の日程のお知らせ' : 'Zoomのご案内など'}は、${r.email ? `<b>${esc(r.email)}</b> に` : 'お申込みのときのメールアドレスに'}お送りします。</p><p class="small">メールが届かないときは、迷惑メールのフォルダもご確認ください。</p></div></section>`
     : `<section class="card lcard"><div class="in"><h2>${pay ? 'まず、' : 'さいごに、'}${yet ? `LINEに登録して「${word}」と送ってください` : `LINEで「${word}」と送ってください`}</h2>
   <p>${r.next ? '次の日程のお知らせ' : 'Zoomのご案内など'}は、${esc(other ? L.other.name : L.name)}のLINEでお送りします。</p>
   ${phone ? `${yet && L.url ? `<a class="lbtn" href="${esc(L.url)}"${ltgt}><i>1</i>${esc(L.name)}のLINEに登録する</a>` : ''}
@@ -348,13 +370,47 @@ function finish(r) {
   <div class="qr"><img data-qr="${esc(sendUrl)}" alt="LINEで「${word}」と送るQRコード"><div><b>${yet ? '② ' : ''}「${word}」と送る</b><p class="small">読み取るとLINEが開き、「${word}」の文字が入った画面になります。そのまま送信してください。</p></div></div>
   <p class="small">QRコードが読み取れないときは、スマホのLINEで「${id}」を検索して${yet ? '友だち追加し、' : ''}「${word}」とメッセージを送ってください。</p>`}</div></section>`;
   $('bar').hidden = true;
-  main.innerHTML = `<div class="done"><h1 tabindex="-1">お申込みを受け付けました</h1><p>受付番号</p><b>${esc(r.receipt)}</b></div>
+  main.innerHTML = `<div class="done"><h1 tabindex="-1">${fromCheck ? 'お申込み内容' : 'お申込みを受け付けました'}</h1><p>受付番号</p><b>${esc(r.receipt)}</b>
+  ${fromCheck ? '' : '<p class="small">受付番号は、メモかスクリーンショットで残しておいてください。\nLINEを開いたあとでも、このページの「お申込み内容の確認」から、この画面をもう一度見られます。</p>'}</div>
   ${contact}${pay}
-  <section class="card"><div class="in"><dl><dt>講座</dt><dd><b>${esc(r.course)}</b></dd><dt>日時</dt><dd>${esc(r.session)}</dd>${r.fee ? `<dt>参加費</dt><dd>${esc(r.fee)}</dd>` : ''}${noLine ? `<dt>メールアドレス</dt><dd>${esc(r.email)}</dd>` : `<dt>LINEのお名前</dt><dd>${esc(r.lineName)}</dd>`}</dl></div></section>
-  <section class="card"><div class="in"><p class="msg">${esc(data.doneMessage)}</p><button class="btn" type="button" id="again">はじめの画面へもどる</button></div></section>`;
+  <section class="card"><div class="in"><dl><dt>講座</dt><dd><b>${esc(r.course)}</b></dd><dt>日時</dt><dd>${esc(r.session)}</dd>${r.fee ? `<dt>参加費</dt><dd>${esc(r.fee)}</dd>` : ''}${noLine ? (r.email ? `<dt>メールアドレス</dt><dd>${esc(r.email)}</dd>` : '') : (r.lineName ? `<dt>LINEのお名前</dt><dd>${esc(r.lineName)}</dd>` : '')}</dl></div></section>
+  <section class="card"><div class="in"><p class="msg">${esc(data.doneMessage)}</p><button class="btn" type="button" id="again">${fromCheck ? '確認の画面へもどる' : 'はじめの画面へもどる'}</button></div></section>`;
   scrollTo(0, 0); main.querySelector('h1').focus({ preventScroll: true });
   drawQrs();
-  $('again').onclick = () => { try { sessionStorage.removeItem(DONE); } catch (e) { } st = fresh(); load(); };
+  $('again').onclick = fromCheck ? () => showCheck() : toForm;
+}
+
+/* ---- お申込み内容の確認（?kakunin=1、または kakunin/ から） ---- */
+const cleanUrl = () => { try { const u = new URL(location.href); if (u.searchParams.has('kakunin')) { u.searchParams.delete('kakunin'); history.replaceState(null, '', u.pathname + u.search + u.hash); } } catch (e) { } };
+function toForm() { try { sessionStorage.removeItem(DONE); } catch (e) { } cleanUrl(); st = fresh(); load(); }
+function showCheck() {
+  $('bar').hidden = true;
+  const list = hist();
+  main.innerHTML = `<h1 tabindex="-1">お申込み内容の確認</h1><p class="lead">お申込みのあとの画面（LINEの案内・お支払いの方法）を、もう一度見られます。</p>
+  ${list.length ? `<h2 class="sub">この${DEVICE}でお申込みした講座</h2>` + list.map((d, i) => `<section class="card"><div class="in"><dl><dt>受付番号</dt><dd>${esc(d.receipt)}</dd><dt>講座</dt><dd><b>${esc(d.course)}</b></dd><dt>日時</dt><dd>${esc(d.session)}</dd></dl><button class="btn pri" type="button" data-hist="${i}">この申込みの案内を見る</button></div></section>`).join('')
+    : `<section class="card"><div class="in"><p>この${DEVICE}には、お申込みの記録が残っていません。\n下の「受付番号でさがす」で探せます。</p></div></section>`}
+  <h2 class="sub">受付番号でさがす</h2>
+  <form class="card" id="chk" novalidate><div class="in">
+  <p class="small">ほかのスマホやパソコンでお申込みしたときや、上に出てこないときに使えます。受付番号は、お申込みのあとの画面に出ています。</p>
+  <div class="f"><label for="c-no">受付番号</label><input id="c-no" inputmode="numeric" autocomplete="off" maxlength="20" placeholder="例：261219-001"></div>
+  <div class="f"><label for="c-kana">ふりがな</label><input id="c-kana" autocomplete="off" maxlength="80" placeholder="例：ほほえみ はなこ"><small>お申込みのときに入れた、お名前のふりがな</small></div>
+  <p class="e" id="c-err" role="alert"></p>
+  <button class="btn pri" type="submit">さがす</button></div></form>
+  <button class="btn" type="button" id="again">講座の申込みの画面へ</button>`;
+  $('again').onclick = toForm;
+  $('chk').onsubmit = ev => { ev.preventDefault(); lookUp(); };
+  scrollTo(0, 0); main.querySelector('h1').focus({ preventScroll: true });
+}
+async function lookUp() {
+  const no = $('c-no').value.trim(), kana = $('c-kana').value.trim(), err = $('c-err'), b = $('chk').querySelector('button');
+  if (!no || !kana) { err.textContent = '受付番号とふりがなを入れてください。'; return; }
+  b.disabled = true; b.textContent = 'さがしています…'; err.textContent = '';
+  let r;
+  try { r = await api({ action: 'check', receipt: no, kana }); }
+  catch (e) { r = { ok: false, message: '通信がうまくいきませんでした。電波のよいところで、もう一度お試しください。' }; }
+  if (!r.ok) { b.disabled = false; b.textContent = 'さがす'; err.textContent = r.message; return; }
+  if (!r.canceled) remember(r);
+  finish(r, true);
 }
 
 /* ---- はじまり ---- */
@@ -371,9 +427,10 @@ async function load(quiet) {
   if (!chosen()) { st.courseId = course(st.courseId) ? st.courseId : ''; st.sessionId = ''; st.step = 0; }
   if (!data.lineOptions.includes(st.person.lineReg)) delete st.person.lineReg;
   if (quiet) return;
+  if (new URLSearchParams(location.search).has('kakunin')) return showCheck();
   let done = null; try { done = JSON.parse(sessionStorage.getItem(DONE)); } catch (e) { }
   if (done && done.receipt) return finish(done);
-  if (!data.courses.length) { $('bar').hidden = true; main.innerHTML = '<h1>講座のお申込み</h1><p class="lead">ただいま受付中の講座はありません。</p>'; return; }
+  if (!data.courses.length) { $('bar').hidden = true; main.innerHTML = '<h1>講座のお申込み</h1><p class="lead">ただいま受付中の講座はありません。</p>' + mineCard(); return; }
   draw(); try { history.replaceState({ step: st.step }, ''); } catch (e) { }
 }
 load();

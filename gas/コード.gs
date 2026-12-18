@@ -120,6 +120,7 @@ function route_(req) {
     case 'list': return { ok: true, data: publicData_() };
     case 'apply': return apply_(req);
     case 'login': return login_(req);
+    case 'check': return check_(req);
   }
   requireAdmin_(req.token);
   switch (req.action) {
@@ -251,6 +252,47 @@ function apply_(req) {
   }
   try { markMail_(result.receipt, mailState); } catch (err2) { console.error(err2); }
   return result;
+}
+
+/**
+ * 申込んだ人が、受付番号とふりがなで自分の申込みを見る（お申込み内容の確認）
+ * 返すのは講座・日時・参加費・LINEで送る言葉・支払いの案内だけ。お名前・メール・LINEのお名前は返さない
+ */
+function check_(req) {
+  var receipt = z2h_(req.receipt).normalize('NFKC').replace(/[‐‑‒–—―ー−]/g, '-').replace(/\s/g, '');
+  if (/^\d{9,10}$/.test(receipt)) receipt = receipt.slice(0, 6) + '-' + receipt.slice(6);
+  var kana = kanaKey_(req.kana);
+  if (!/^\d{6}-\d{3,4}$/.test(receipt) || !kana) throw userError_('受付番号とふりがなを入れてください。', 'CHECK');
+
+  // 当てずっぽうで何度も試されないように、合わなかった回数を数える
+  var cache = CacheService.getScriptCache();
+  var miss = Number(cache.get('chk_' + receipt) || 0), all = Number(cache.get('chk_all') || 0);
+  if (miss >= 5 || all >= 40) throw userError_('何度か見つからなかったため、しばらく探せません。30分ほどたってから、もう一度お試しください。', 'CHECK');
+
+  var row = table_(SHEET.entry).rows.filter(function (r) { return r['受付番号'] === receipt; })[0];
+  if (!row || kanaKey_(row['ふりがな']) !== kana) {
+    cache.put('chk_' + receipt, String(miss + 1), 1800);
+    cache.put('chk_all', String(all + 1), 600);
+    throw userError_('お申込みが見つかりませんでした。受付番号とふりがなをご確認ください。', 'CHECK');
+  }
+
+  var next = row['日時ID'] === NEXT, courses = readCourses_();
+  var s = next ? null : find_(readSessions_(), row['日時ID']);
+  var c = (s && find_(courses, s.courseId)) || courses.filter(function (x) { return x.name === row['講座']; })[0] || null;
+  var label = next ? '' : (row['参加費'] || '');
+  var pay = '';
+  if (c && !next) pay = (c.disc.name && label.indexOf(c.disc.name) === 0 && c.disc.payUrl) ? c.disc.payUrl : c.payUrl;
+  var reg = row['LINEの登録'] || '';
+  return {
+    ok: true, receipt: receipt, course: row['講座'], session: row['日時'], fee: label, payUrl: pay, next: next,
+    bank: !next && (pay || (label && !/無料/.test(label))) ? setting_(SETTING_KEYS.bank) : '',
+    word: reg === NO_LINE ? '' : wordOf_(c || {}) + (next ? NEXT_WORD : ''),
+    lineReg: reg, canceled: row['状態'] === CANCEL
+  };
+}
+
+function kanaKey_(s) {
+  return String(s || '').normalize('NFKC').replace(/[ァ-ヶ]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 96); }).replace(/[\s・]/g, '');
 }
 
 function cleanPerson_(p) {
