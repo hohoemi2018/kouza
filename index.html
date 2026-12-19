@@ -107,6 +107,12 @@ dd{margin:0;white-space:pre-line;overflow-wrap:anywhere}
 .lcard{border:3px solid var(--lg)}
 .lcard .in{gap:14px}
 .lbtn{display:flex;align-items:center;justify-content:center;gap:10px;min-height:60px;padding:10px 20px;border-radius:999px;background:var(--lg);color:var(--lgInk);font-weight:900;font-size:18px;text-decoration:none;text-align:center;line-height:1.4}
+.sendnote{margin:12px 0 4px;padding:12px 14px;border-radius:14px;background:light-dark(#FFF4E8,#3A2A1C);border:2px dashed #EE9050}
+.sendnote p{font-size:15px;line-height:1.7}
+.sendpic{position:relative;display:flex;align-items:center;gap:8px;margin:10px 0 4px;padding:8px 10px;border-radius:999px;background:light-dark(#fff,#1D1915);border:1px solid var(--line);max-width:280px}
+.sendpic .box{flex:1;font-weight:700}
+.sendpic .go{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#06C755;color:#fff;font-size:16px;box-shadow:0 0 0 4px #EE9050}
+.sendpic .hand{position:absolute;right:-6px;bottom:-22px;font-size:24px}
 .lbtn i{font-style:normal;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--lgInk);color:#0A8A3C;font-size:16px;flex:none}
 .small{font-size:14px;color:var(--mute);white-space:pre-line}
 .zoomnote{font-size:14px;margin:12px 0 0;padding:10px 12px;border-radius:12px;background:#eef6ff;line-height:1.7}
@@ -407,6 +413,8 @@ function finish(r, fromCheck) {
   <p class="small">${pp ? 'PayPalのアカウントでお支払いいただけます。' : ''}お支払いのページは別の画面で開きます。</p>` : ''}
   ${r.bank ? `<div class="bank"><h3>お振込みの場合</h3><p>${esc(r.bank)}</p></div>` : ''}
   ${zoomPay ? `<p class="zoomnote">💻 お支払いを確認したあと、<b>開始の24時間前ごろ</b>に、Zoomのご案内（参加リンク）を${r.email ? `<b>${esc(r.email)}</b> に` : ''}メールでお送りします。</p>` : ''}</div></section>` : '';
+  const sendNote = `<div class="sendnote"><p><b>LINEが開いたら、右の送信ボタン（➤）を押してください。</b>押すまで「${word}」は送られません。</p>
+  <div class="sendpic" aria-hidden="true"><span class="box">${word}</span><span class="go">➤</span><span class="hand">👆</span></div></div>`;
   const contact = noLine
     ? `<section class="card"><div class="in"><h2>ご連絡はメールでお送りします</h2><p>${r.next ? '次の日程のお知らせ' : zoomPay ? 'ご連絡' : 'Zoomのご案内など'}は、${r.email ? `<b>${esc(r.email)}</b> に` : 'お申込みのときのメールアドレスに'}お送りします。</p><p class="small">${r.mailed && !fromCheck ? `お申込みの内容とお支払いの案内を、いま「${esc(MAIL_FROM)}」からお送りしました。` : ''}メールが届かないときは、迷惑メールのフォルダもご確認ください。</p></div></section>`
     : `<section class="card lcard"><div class="in"><h2>${pay ? 'まず、' : 'さいごに、'}${yet ? `LINEに登録して「${word}」と送ってください` : `LINEで「${word}」と送ってください`}</h2>
@@ -414,10 +422,12 @@ function finish(r, fromCheck) {
   ${r.mailed && !fromCheck ? `<p class="mailnote">✉ この案内（LINEの登録と送り方・お支払い）は、「${esc(MAIL_FROM)}」からメールでもお送りしました。届かないときは、迷惑メールのフォルダもご確認ください。</p>` : ''}
   ${phone ? `${yet && L.url ? `<a class="lbtn" href="${esc(L.url)}"${ltgt}><i>1</i>${esc(L.name)}のLINEに登録する</a>` : ''}
   <a class="lbtn" href="${esc(sendUrl)}"${ltgt}>${yet ? '<i>2</i>' : ''}「${word}」と送る</a>
-  <p class="small">ボタンを押すとLINEが開き、「${word}」の文字が入った画面になります。そのまま送信してください。\nうまく開かないときは、LINEで「${id}」を検索して${yet ? '友だち追加し、' : ''}「${word}」とメッセージを送ってください。</p>`
+  ${sendNote}
+  <p class="small">うまく開かないときは、LINEで「${id}」を検索して${yet ? '友だち追加し、' : ''}「${word}」とメッセージを送ってください。</p>`
   : `<p><b>パソコンからのお申込みですね。</b>LINEはスマホで開きます。スマホのカメラで、下のQRコードを読み取ってください。</p>
   ${yet && L.url ? `<div class="qr"><img data-qr="${esc(L.url)}" alt="${esc(L.name)}のLINEに登録するQRコード"><div><b>① ${esc(L.name)}のLINEに登録</b><p class="small">読み取ると、LINEの友だち追加の画面が開きます。</p></div></div>` : ''}
-  <div class="qr"><img data-qr="${esc(sendUrl)}" alt="LINEで「${word}」と送るQRコード"><div><b>${yet ? '② ' : ''}「${word}」と送る</b><p class="small">読み取るとLINEが開き、「${word}」の文字が入った画面になります。そのまま送信してください。</p></div></div>
+  <div class="qr"><img data-qr="${esc(sendUrl)}" alt="LINEで「${word}」と送るQRコード"><div><b>${yet ? '② ' : ''}「${word}」と送る</b><p class="small">読み取るとLINEが開き、「${word}」の文字が入った画面になります。</p></div></div>
+  ${sendNote}
   <p class="small">QRコードが読み取れないときは、スマホのLINEで「${id}」を検索して${yet ? '友だち追加し、' : ''}「${word}」とメッセージを送ってください。</p>`}</div></section>`;
   $('bar').hidden = true;
   main.innerHTML = `<div class="done"><h1 tabindex="-1">${fromCheck ? 'お申込み内容' : 'お申込みを受け付けました'}</h1><p>受付番号</p><b>${esc(r.receipt)}</b>

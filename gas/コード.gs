@@ -449,7 +449,7 @@ function applicantMail_(row, info, kind) {
     if (zoomPay) b.push(ZOOM_AFTER_PAY);
     if (yet && L.url) b.push('① 友だち追加：' + L.url, '② 「' + w + '」と送る：' + send);
     else b.push('「' + w + '」と送る：' + send);
-    b.push('（スマホで押すとLINEが開き、「' + w + '」の文字が入った画面になります。そのまま送信してください）',
+    b.push('（スマホで押すとLINEが開き、「' + w + '」の文字が入った画面になります。右の送信ボタン（➤）を押してください。押すまで送られません）',
       'うまく開かないときは、LINEで「' + acct.id + '」を検索して' + (yet ? '友だち追加し、' : '') + '「' + w + '」と送ってください。');
     if (kind === 'manual') b.push('', 'すでに送ってくださった方は、お申込みのときのLINEのお名前と、いまのLINEのお名前がちがうことがあります。お手数ですが、このメールにご返信で、いまのLINEのお名前をお知らせください。');
   }
