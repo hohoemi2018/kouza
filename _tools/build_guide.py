@@ -66,6 +66,7 @@ shiharai = (
     step('', f'{mk(1)} PayPal　または　{mk(2)} お振込み', 'どちらか1つで お支払いください', img('s1_shiharai', 'PayPalのボタンと振込先に印をつけた画面'))
     + '<div class="two"><div><p class="tt">💳 PayPal</p><p>ボタンを押して、PayPalのページで お支払い。<br><small>PayPalのアカウントが必要です</small></p></div><div><p class="tt">🏦 お振込み</p><p>完了画面に出ている口座へ お振込み。</p></div></div>'
     + '<p class="tip"><b>💡 割引</b>「LINE登録者割引」などは、完了画面に出ている金額で。<br>「LINEは使わない」を選んだ方は、通常の参加費です。</p>'
+    + '<p class="tip"><b>💻 Zoomのご案内</b>お支払いを確認したあと、<b>開始の24時間前ごろ</b>に、お申込みのときのメールアドレスへ お送りします。<br>届かないときは、迷惑メールのフォルダも ご確認ください。</p>'
 )
 
 kakunin = (
@@ -87,7 +88,7 @@ komattara = '''<ul class="qa">
 
 sections = ''.join([
     section('moushikomi', 'k0', '📝', 'お申込みのしかた', '5つの画面で 完了', moushikomi),
-    section('line', 'k1', '💬', 'LINEに「言葉」を送る', 'Zoomのご案内を お届けするために', line),
+    section('line', 'k1', '💬', 'LINEに「言葉」を送る', 'ご連絡を お届けするために', line),
     section('pc', 'k4', '💻', 'パソコンで お申込みしたとき', 'QRコードを スマホで読み取る', pc),
     section('shiharai', 'k3', '💳', '参加費の お支払い', 'PayPal または お振込み', shiharai),
     section('kakunin', 'k2', '🔍', 'お申込み内容の 確認', 'あとから もう一度 見る', kakunin),
