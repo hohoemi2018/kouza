@@ -419,10 +419,15 @@ function finish(r, fromCheck) {
   ${zoomPay ? `<p class="zoomnote">💻 お支払いを確認したあと、<b>開始の24時間前ごろ</b>に、Zoomのご案内（参加リンク）を${r.email ? `<b>${esc(r.email)}</b> に` : ''}メールでお送りします。</p>` : ''}</div></section>` : '';
   // LINEに登録しに行ったあと、この画面にもどる方法（Facebook・Instagram・Safari などで開いているとき）
   const ua = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  const appName = /FBAN|FBAV|FB_IAB|FBIOS/.test(ua) ? 'Facebook' : /Instagram/.test(ua) ? 'Instagram' : / Line\//i.test(ua) ? '' : /CriOS/.test(ua) ? 'Chrome' : ios ? 'Safari' : '';
+  // アプリの名前：まずブラウザの情報（UA）、わからなければ来たリンク（?from= やリンク元）、それでもわからなければ名前を出さない
+  const hint = ((st && st.from) || '') + ' ' + ((st && st.ref) || '');
+  const appName = /FBAN|FBAV|FB_IAB|FBIOS|FBSV|FBDV|MessengerFor/.test(ua) ? 'Facebook' : /Instagram/.test(ua) ? 'Instagram' : / Line\//i.test(ua) ? ''
+    : /CriOS/.test(ua) ? 'Chrome' : /facebook|^\s*fb|meta/i.test(hint) ? 'Facebook' : /instagram/i.test(hint) ? 'Instagram'
+    : ios && /Version\/[\d.]+.*Safari\//.test(ua) ? 'Safari' : '?';
   const backNote = yet && phone && appName !== '' ? `<div class="backnote"><p><b>①でLINEに登録したら、この画面にもどって②を押してください。</b></p>
-  ${ios ? `<p>もどるときは、画面の<b>左上の<span style="white-space:nowrap">「◀ ${esc(appName)}」</span></b>を押します。</p><div class="backpic" aria-hidden="true"><span>◀ ${esc(appName)}</span><span class="hand">👆</span></div>`
-        : `<p>もどるときは、スマホの<b>「戻る」ボタン（◁）</b>を押すか、${esc(appName || 'ブラウザ')}を開き直してください。</p>`}
+  ${ios ? (appName === '?' ? `<p>もどるときは、LINEの画面の<b>左上に小さく出る「◀」</b>（さっきまで見ていたアプリの名前がついています）を押します。</p><div class="backpic" aria-hidden="true"><span>◀ Facebook など</span><span class="hand">👆</span></div>`
+          : `<p>もどるときは、LINEの画面の<b>左上に小さく出る<span style="white-space:nowrap">「◀ ${esc(appName)}」</span></b>を押します。</p><div class="backpic" aria-hidden="true"><span>◀ ${esc(appName)}</span><span class="hand">👆</span></div>`)
+        : `<p>もどるときは、スマホの<b>「戻る」ボタン（◁）</b>を押すか、${esc(appName === '?' ? 'さっきまで見ていたアプリ' : appName || 'ブラウザ')}を開き直してください。</p>`}
   <p class="small">もどれないときは、申込みのリンクをもう一度開いて「お申込み内容を見る」を押すか、お申込みのときのメールアドレスに届く受付メールをご覧ください。</p></div>` : '';
   const sendNote = `<div class="sendnote"><p><b>LINEが開いたら、右の送信ボタン（➤）を押してください。</b>押すまで「${word}」は送られません。</p>
   <div class="sendpic" aria-hidden="true"><span class="box">${word}</span><span class="go">➤</span><span class="hand">👆</span></div></div>`;
