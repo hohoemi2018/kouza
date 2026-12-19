@@ -107,6 +107,10 @@ dd{margin:0;white-space:pre-line;overflow-wrap:anywhere}
 .lcard{border:3px solid var(--lg)}
 .lcard .in{gap:14px}
 .lbtn{display:flex;align-items:center;justify-content:center;gap:10px;min-height:60px;padding:10px 20px;border-radius:999px;background:var(--lg);color:var(--lgInk);font-weight:900;font-size:18px;text-decoration:none;text-align:center;line-height:1.4}
+.backnote{margin:6px 0 14px;padding:12px 14px;border-radius:14px;background:light-dark(#EEF6FF,#1E2A38);border:2px dashed #5B8DEF}
+.backnote p{font-size:15px;line-height:1.7}.backnote p+p{margin-top:6px}
+.backpic{position:relative;display:inline-flex;align-items:center;margin:8px 0 10px;padding:4px 12px;border-radius:8px;background:light-dark(#fff,#111);border:1px solid var(--line);font-size:14px;font-weight:700;color:#1E6FE8}
+.backpic .hand{position:absolute;right:-26px;bottom:-14px;font-size:22px}
 .sendnote{margin:12px 0 4px;padding:12px 14px;border-radius:14px;background:light-dark(#FFF4E8,#3A2A1C);border:2px dashed #EE9050}
 .sendnote p{font-size:15px;line-height:1.7}
 .sendpic{position:relative;display:flex;align-items:center;gap:8px;margin:10px 0 4px;padding:8px 10px;border-radius:999px;background:light-dark(#fff,#1D1915);border:1px solid var(--line);max-width:280px}
@@ -413,6 +417,13 @@ function finish(r, fromCheck) {
   <p class="small">${pp ? 'PayPalのアカウントでお支払いいただけます。' : ''}お支払いのページは別の画面で開きます。</p>` : ''}
   ${r.bank ? `<div class="bank"><h3>お振込みの場合</h3><p>${esc(r.bank)}</p></div>` : ''}
   ${zoomPay ? `<p class="zoomnote">💻 お支払いを確認したあと、<b>開始の24時間前ごろ</b>に、Zoomのご案内（参加リンク）を${r.email ? `<b>${esc(r.email)}</b> に` : ''}メールでお送りします。</p>` : ''}</div></section>` : '';
+  // LINEに登録しに行ったあと、この画面にもどる方法（Facebook・Instagram・Safari などで開いているとき）
+  const ua = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const appName = /FBAN|FBAV|FB_IAB|FBIOS/.test(ua) ? 'Facebook' : /Instagram/.test(ua) ? 'Instagram' : / Line\//i.test(ua) ? '' : /CriOS/.test(ua) ? 'Chrome' : ios ? 'Safari' : '';
+  const backNote = yet && phone && appName !== '' ? `<div class="backnote"><p><b>①でLINEに登録したら、この画面にもどって②を押してください。</b></p>
+  ${ios ? `<p>もどるときは、画面の<b>左上の<span style="white-space:nowrap">「◀ ${esc(appName)}」</span></b>を押します。</p><div class="backpic" aria-hidden="true"><span>◀ ${esc(appName)}</span><span class="hand">👆</span></div>`
+        : `<p>もどるときは、スマホの<b>「戻る」ボタン（◁）</b>を押すか、${esc(appName || 'ブラウザ')}を開き直してください。</p>`}
+  <p class="small">もどれないときは、申込みのリンクをもう一度開いて「お申込み内容を見る」を押すか、お申込みのときのメールアドレスに届く受付メールをご覧ください。</p></div>` : '';
   const sendNote = `<div class="sendnote"><p><b>LINEが開いたら、右の送信ボタン（➤）を押してください。</b>押すまで「${word}」は送られません。</p>
   <div class="sendpic" aria-hidden="true"><span class="box">${word}</span><span class="go">➤</span><span class="hand">👆</span></div></div>`;
   const contact = noLine
@@ -420,7 +431,7 @@ function finish(r, fromCheck) {
     : `<section class="card lcard"><div class="in"><h2>${pay ? 'まず、' : 'さいごに、'}${yet ? `LINEに登録して「${word}」と送ってください` : `LINEで「${word}」と送ってください`}</h2>
   <p>${r.next ? '次の日程のお知らせ' : zoomPay ? 'ご連絡' : 'Zoomのご案内など'}は、${esc(other ? L.other.name : L.name)}のLINEでお送りします。</p>
   ${r.mailed && !fromCheck ? `<p class="mailnote">✉ この案内（LINEの登録と送り方・お支払い）は、「${esc(MAIL_FROM)}」からメールでもお送りしました。届かないときは、迷惑メールのフォルダもご確認ください。</p>` : ''}
-  ${phone ? `${yet && L.url ? `<a class="lbtn" href="${esc(L.url)}"${ltgt}><i>1</i>${esc(L.name)}のLINEに登録する</a>` : ''}
+  ${phone ? `${backNote}${yet && L.url ? `<a class="lbtn" href="${esc(L.url)}"${ltgt}><i>1</i>${esc(L.name)}のLINEに登録する</a>` : ''}
   <a class="lbtn" href="${esc(sendUrl)}"${ltgt}>${yet ? '<i>2</i>' : ''}「${word}」と送る</a>
   ${sendNote}
   <p class="small">うまく開かないときは、LINEで「${id}」を検索して${yet ? '友だち追加し、' : ''}「${word}」とメッセージを送ってください。</p>`
