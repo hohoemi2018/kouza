@@ -22,11 +22,11 @@ var NEXT_WORD = '次回';       // 「次の日程を知りたい」を選んだ
 
 var COL = {
   course: ['講座ID', '講座名', 'LINEのキーワード', 'ひとこと', '参加費', '支払いリンク', '割引', '割引の名前', '割引後の参加費', '割引の対象', '割引の締切', '割引の条件', '割引の支払いリンク', '案内文', '受付', '表示順'],
-  session: ['日時ID', '講座ID', '日にち', '時間', '開催形式', '会場', '定員', '締切', '補足', '受付'],
+  session: ['日時ID', '講座ID', '日にち', '時間', '開催形式', '会場', '定員', '締切', '補足', 'Zoomのご案内', '受付'],
   question: ['列名', '質問文', '選び方', '必須', '選択肢', 'くわしく聞く', '表示順'],
   setting: ['項目', '内容'],
   entryHead: ['受付番号', '受付日時', '状態', '講座', '日時', '参加費', 'お名前', 'ふりがな', 'LINEのお名前', 'LINEの登録'],
-  entryTail: ['メールアドレス', '申込み経路'].concat(CHECKS, ['お知らせメール', '受付メール', '日時ID'])
+  entryTail: ['メールアドレス', '申込み経路'].concat(CHECKS, ['お知らせメール', '受付メール', 'Zoomメール', '日時ID'])
 };
 
 /* 申込み経路：リンクの最後に付ける ?from=〇〇 と、記録される名前 */
@@ -131,6 +131,7 @@ function route_(req) {
     case 'admin.deleteSession': return locked_(function () { return deleteSession_(req.id); });
     case 'admin.saveQuestions': return locked_(function () { return saveQuestions_(req.questions || []); });
     case 'admin.sendMail': return locked_(function () { return sendMailByAdmin_(req.receipt); });
+    case 'admin.sendZoom': return locked_(function () { return sendZoomByAdmin_(req.receipt); });
     case 'admin.setStatus': return locked_(function () { return setStatus_(req.receipt, req.status); });
     case 'admin.setCheck': return locked_(function () { return setCheck_(req.receipt, req.column, req.value); });
     case 'admin.saveSettings': return locked_(function () { return saveSettings_(req.settings || {}); });
@@ -434,11 +435,14 @@ function applicantMail_(row, info, kind) {
   b.push('', '■ 受付番号：' + no, '■ 講座：' + row['講座'], '■ 日時：' + row['日時']);
   if (info.fee) b.push('■ 参加費：' + info.fee);
   b.push('');
+  var zoomPay = zoomAfterPay_(row, info);
   if (noLine) {
-    b.push('【ご連絡について】', (info.next ? '次の日程が決まりましたら' : 'Zoomのご案内などは') + '、このメールアドレスにお送りします。');
+    b.push('【ご連絡について】', (info.next ? '次の日程が決まりましたら' : zoomPay ? 'ご連絡は' : 'Zoomのご案内などは') + '、このメールアドレスにお送りします。');
+    if (zoomPay) b.push(ZOOM_AFTER_PAY);
   } else {
     var send = 'https://line.me/R/oaMessage/' + acct.id + '/?' + encodeURIComponent(w);
-    b.push('【LINEで「' + w + '」と送ってください】', (info.next ? '次の日程のお知らせ' : 'Zoomのご案内など') + 'は、' + acct.name + 'のLINEでお送りします。');
+    b.push('【LINEで「' + w + '」と送ってください】', (info.next ? '次の日程のお知らせ' : zoomPay ? 'ご連絡' : 'Zoomのご案内など') + 'は、' + acct.name + 'のLINEでお送りします。');
+    if (zoomPay) b.push(ZOOM_AFTER_PAY);
     if (yet && L.url) b.push('① 友だち追加：' + L.url, '② 「' + w + '」と送る：' + send);
     else b.push('「' + w + '」と送る：' + send);
     b.push('（スマホで押すとLINEが開き、「' + w + '」の文字が入った画面になります。そのまま送信してください）',
@@ -457,6 +461,10 @@ function applicantMail_(row, info, kind) {
   return { subject: subject, body: b.join('\n') };
 }
 
+/** 参加費のある Zoom の講座か（Zoomのご案内は、お支払いを確認したあとにメールで送る） */
+var ZOOM_AFTER_PAY = 'Zoomのご案内は、参加費のお支払いを確認したあと、開始の24時間前ごろに、このメールアドレスにお送りします。';
+function zoomAfterPay_(row, info) { return !info.next && !!(info.payUrl || info.bank) && /【Zoom/.test(row['日時'] || ''); }
+
 /** 受付メールを送って、申込みシートの「受付メール」に記録する */
 function sendApplicantMail_(row, info, kind) {
   var state;
@@ -472,16 +480,20 @@ function sendApplicantMail_(row, info, kind) {
   return state;
 }
 
-function markApplicantMail_(receipt, state) {
-  var col = ensureEntryCol_('受付メール', 'お知らせメール'), t = table_(SHEET.entry);
+function markApplicantMail_(receipt, state) { markEntry_(receipt, '受付メール', ['お知らせメール'], state); }
+
+/** 申込みシートの、ある列に記録する（列がなければ after の列のうしろに足す） */
+function markEntry_(receipt, name, after, state) {
+  var col = ensureEntryCol_(name, after), t = table_(SHEET.entry);
   t.rows.forEach(function (r) { if (r['受付番号'] === receipt) t.sheet.getRange(r._row, col).setNumberFormat('@').setValue(state); });
 }
 
-/** 申込みシートに列がなければ、after の列のうしろに足す。列の番号（1から）を返す */
+/** 申込みシートに列がなければ、after の列（いくつか書いたら、はじめに見つかった列）のうしろに足す。列の番号（1から）を返す */
 function ensureEntryCol_(name, after) {
   var sh = sheet_(SHEET.entry), head = sheetHead_(SHEET.entry), i = head.indexOf(name);
   if (i >= 0) return i + 1;
-  var a = head.indexOf(after);
+  var a = [].concat(after).map(function (x) { return head.indexOf(x); }).filter(function (x) { return x >= 0; })[0];
+  if (a === undefined) a = -1;
   if (a < 0) { sh.getRange(1, head.length + 1).setValue(name).setFontWeight('bold').setBackground('#F2E8D8'); return head.length + 1; }
   sh.insertColumnAfter(a + 1);
   sh.getRange(1, a + 2).setValue(name).setFontWeight('bold').setBackground('#F2E8D8');
@@ -499,6 +511,101 @@ function sendMailByAdmin_(receipt) {
   return { ok: true, state: state, data: adminData_() };
 }
 
+/* ================= Zoomのご案内（お支払いを確認した方へ） ================= */
+
+var ZOOM_KIND = { pay: '入金チェック', manual: '手動', time: '24時間前' };
+
+/** この申込みに、いまZoomのご案内を送れるか。送れないときは理由（canceled / noemail / next / nosession / nozoom） */
+function zoomReady_(row, sessions) {
+  if (row['状態'] === CANCEL) return { reason: 'canceled' };
+  if (row['日時ID'] === NEXT) return { reason: 'next' };
+  var s = find_(sessions || readSessions_(), row['日時ID']);
+  if (!s) return { reason: 'nosession' };
+  if (!String(s.zoom || '').trim()) return { reason: 'nozoom', session: s };
+  if (!row['メールアドレス']) return { reason: 'noemail', session: s };
+  return { reason: '', session: s };
+}
+
+function zoomMail_(row, s) {
+  var paid = String(row['入金']) === 'true';
+  var subject = '【発達支援ほほえみ】Zoomのご案内（' + (shortDate_(row['日時']) || row['日時']) + (s.time ? ' ' + s.time : '') + '）';
+  var b = [row['お名前'] + ' 様', ''];
+  if (paid) b.push('参加費のお支払いを確認いたしました。ありがとうございます。');
+  b.push('講座のZoomのご案内をお送りします。', '', '■ 講座：' + row['講座'], '■ 日時：' + row['日時'], '■ 受付番号：' + row['受付番号'], '',
+    '【Zoomのご案内】', String(s.zoom).replace(/\r\n?/g, '\n').trim(), '',
+    '当日は、上のリンクからご参加ください。', '',
+    '【お申込み内容の確認】', SITE + 'kakunin/', '', 'ご不明な点は、このメールにご返信ください。',
+    '当日お会いできるのを楽しみにしています。', '', '発達支援ほほえみ　安部知世');
+  return { subject: subject, body: b.join('\n') };
+}
+
+/** Zoomのご案内を送って、申込みシートの「Zoomメール」に記録する。'sent' / 'failed' */
+function sendZoomMail_(row, s, kind) {
+  var state, ok = false;
+  try {
+    var m = zoomMail_(row, s);
+    MailApp.sendEmail({ to: row['メールアドレス'], name: '発達支援ほほえみ', replyTo: mailTo_().split(',')[0], subject: m.subject, body: m.body });
+    state = '送信済み ' + Utilities.formatDate(new Date(), TZ, 'M/d HH:mm') + '（' + (ZOOM_KIND[kind] || kind) + '）'; ok = true;
+  } catch (err) {
+    console.error(err && err.stack || err);
+    state = '送れませんでした ' + Utilities.formatDate(new Date(), TZ, 'M/d HH:mm');
+  }
+  try { markEntry_(row['受付番号'], 'Zoomメール', ['受付メール', 'お知らせメール'], state); } catch (err2) { console.error(err2); }
+  row['Zoomメール'] = state;
+  return ok ? 'sent' : 'failed';
+}
+
+/** 講座の開始と、Zoomのご案内を送りはじめる時（開始の24時間前）。'yyyy-MM-dd HH:mm'。時間が読めないときは前日の9時から */
+function zoomTimes_(s) {
+  var m = z2h_(s.time).match(/(\d{1,2})\s*[:時]\s*(\d{2})?/), hhmm = '';
+  if (m && Number(m[1]) < 24) hhmm = ('0' + m[1]).slice(-2) + ':' + (m[2] || '00');
+  return { start: s.date + ' ' + (hhmm || '23:59'), from: addDays_(s.date, -1) + ' ' + (hhmm || '09:00') };
+}
+
+/** 「入金」にチェックがある方に、まだ送っていなければ送る（開始の24時間前から開始まで）。'sent' / 'later' / 'already' / 'failed' / 理由 */
+function autoZoom_(row, kind, sessions) {
+  if (String(row['入金']) !== 'true') return 'unpaid';
+  if (/^送信済み/.test(String(row['Zoomメール'] || ''))) return 'already';
+  var z = zoomReady_(row, sessions);
+  if (z.reason) return z.reason;
+  var t = zoomTimes_(z.session), now = nowKey_();
+  if (now >= t.start) return 'past';
+  if (now < t.from) return 'later';
+  return sendZoomMail_(row, z.session, kind);
+}
+
+/** 送る時が来た分を、まとめて送る（1時間ごとのトリガーと、毎朝のお知らせから） */
+function sendDueZoom_() {
+  var sessions = readSessions_(), sent = [];
+  table_(SHEET.entry).rows.forEach(function (r) {
+    if (r['受付番号'] && autoZoom_(r, 'time', sessions) === 'sent') sent.push(r);
+  });
+  return sent;
+}
+
+/** 1時間ごと（時間で動くトリガー）：開始の24時間前になった講座の、入金ずみの方にZoomのご案内を送る */
+function hourlyZoom() {
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(25000)) return;
+  try { sendDueZoom_(); } finally { lock.releaseLock(); }
+}
+
+/** 管理者ページの「Zoomのご案内を送る」（もう一度送るときも） */
+function sendZoomByAdmin_(receipt) {
+  var row = table_(SHEET.entry).rows.filter(function (r) { return receipt && r['受付番号'] === receipt; })[0];
+  if (!row) throw userError_('この申込みが見つかりません。画面を開き直してください。');
+  if (String(row['入金']) !== 'true') throw userError_('「入金」にチェックがない方には送れません。入金を確認したら、先に「入金」にチェックを入れてください。');
+  var z = zoomReady_(row);
+  if (z.reason === 'canceled') throw userError_('キャンセルした申込みには送れません。');
+  if (z.reason === 'next' || z.reason === 'nosession') throw userError_('この申込みには日時がないため、Zoomのご案内は送れません。');
+  if (z.reason === 'nozoom') throw userError_('この日時にZoomのご案内が入っていません。「講座と日時」の日時の「なおす」で入れてください。');
+  if (z.reason === 'noemail') throw userError_('この方はメールアドレスが入っていません。');
+  if (sendZoomMail_(row, z.session, 'manual') !== 'sent') throw userError_('メールを送れませんでした。1日に送れる数をこえた可能性があります。明日もう一度お試しください。');
+  return { ok: true, state: row['Zoomメール'], data: adminData_() };
+}
+
+function addDays_(ymd, n) { var t = new Date(ymd + 'T00:00:00Z'); t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(0, 10); }
+
 /* ================= LINE確認がまだの人 ================= */
 
 /** LINEで連絡を受け取る人のうち、「LINE確認」にチェックがない人（キャンセルはのぞく） */
@@ -508,21 +615,61 @@ function lineWaiting_() {
   });
 }
 
-/** 毎日1回（時間で動くトリガー）：LINE確認がまだの人を、安部さんにメールでお知らせ。いなければ送らない */
+/**
+ * 毎日1回（時間で動くトリガー・朝8〜9時）
+ * 安部さんに「1週間以内の講座で入金の確認がまだの方」「Zoomのご案内が入っていない日時」「LINE確認がまだの方」をメールでお知らせ。何もなければ送らない
+ */
 function dailyLineCheck() {
-  var list = lineWaiting_();
-  if (!list.length) return;
-  var b = ['LINE確認がまだの方が ' + list.length + '人 います。', '',
-    'LINEで「言葉」が届いているか、LINEのお名前で探してください。',
-    '・見つかったら → 管理者ページで「LINE確認」を押す',
-    '・見つからないとき → 管理者ページの「メールを送る」で、LINEの送り方をメールでお送りできます', '',
-    '管理者ページ：' + SITE + 'kanri/', ''];
-  list.forEach(function (r, i) {
-    b.push((i + 1) + '. ' + r['お名前'] + ' 様（LINE：' + (r['LINEのお名前'] || '—') + '／' + r['LINEの登録'] + '）',
-      '　' + r['講座'] + '　' + r['日時'],
-      '　受付 ' + r['受付日時'] + '　受付番号 ' + r['受付番号'] + (r['受付メール'] ? '　受付メール：' + r['受付メール'] : ''));
+  var rows = table_(SHEET.entry).rows, sessions = readSessions_(), today = today_(), week = addDays_(today, 7);
+  var sessionOf = function (r) { return r['日時ID'] === NEXT ? null : find_(sessions, r['日時ID']); };
+  var active = rows.filter(function (r) { return r['受付番号'] && r['状態'] !== CANCEL; });
+
+  sendDueZoom_();   // 1時間ごとのトリガーが止まっていても送れるように
+  var zoomMissing = {};
+  active.forEach(function (r) {
+    var s = sessionOf(r);
+    if (String(r['入金']) === 'true' && s && s.date >= today && !String(s.zoom || '').trim()) zoomMissing[s.id] = r['日時'];
   });
-  MailApp.sendEmail({ to: mailTo_(), name: '講座申込み', subject: '【LINE確認がまだの方】' + list.length + '人（' + Utilities.formatDate(new Date(), TZ, 'M/d') + '）', body: b.join('\n') });
+  var unpaid = active.filter(function (r) {
+    var s = sessionOf(r), fee = String(r['参加費'] || '');
+    return s && s.date >= today && s.date <= week && fee && !/無料/.test(fee) && String(r['入金']) !== 'true';
+  });
+  var waiting = lineWaiting_();
+  var missing = Object.keys(zoomMissing);
+  if (!waiting.length && !unpaid.length && !missing.length) return;
+
+  var b = [], parts = [];
+  var line = function (r, i, extra) {
+    b.push((i + 1) + '. ' + r['お名前'] + ' 様' + (extra || ''), '　' + r['講座'] + '　' + r['日時'], '　受付 ' + r['受付日時'] + '　受付番号 ' + r['受付番号']);
+  };
+  if (unpaid.length) {
+    parts.push('入金がまだ ' + unpaid.length + '人');
+    b.push('■ 1週間以内の講座で、入金の確認がまだの方：' + unpaid.length + '人',
+      '入金を確認したら、管理者ページかスプレッドシートで「入金」にチェックを入れてください。開始の24時間前ごろ（それより後にチェックしたときは、すぐ〜1時間以内）に、その方にZoomのご案内がメールで届きます。', '');
+    unpaid.forEach(function (r, i) { line(r, i, '（' + (r['参加費'] || '') + '）'); });
+    b.push('');
+  }
+  if (missing.length) {
+    parts.push('Zoomのご案内が未入力の日時 ' + missing.length + 'つ');
+    b.push('■ 入金ずみの方がいるのに、Zoomのご案内（参加リンク）が入っていない日時', '管理者ページの「講座と日時」→ 日時の「なおす」で入れてください。入れると、開始の24時間前ごろにお送りします（もう過ぎていたら1時間以内）。');
+    missing.forEach(function (id) { b.push('・' + zoomMissing[id]); });
+    b.push('');
+  }
+  if (waiting.length) {
+    parts.push('LINE確認がまだ ' + waiting.length + '人');
+    b.push('■ LINE確認がまだの方：' + waiting.length + '人',
+      'LINEで「言葉」が届いているか、LINEのお名前で探してください。',
+      '・見つかったら → 管理者ページで「LINE確認」を押す',
+      '・見つからないとき → 管理者ページの「メールを送る」で、LINEの送り方をメールでお送りできます', '');
+    waiting.forEach(function (r, i) {
+      b.push((i + 1) + '. ' + r['お名前'] + ' 様（LINE：' + (r['LINEのお名前'] || '—') + '／' + r['LINEの登録'] + '）',
+        '　' + r['講座'] + '　' + r['日時'],
+        '　受付 ' + r['受付日時'] + '　受付番号 ' + r['受付番号'] + (r['受付メール'] ? '　受付メール：' + r['受付メール'] : ''));
+    });
+    b.push('');
+  }
+  b.push('管理者ページ：' + SITE + 'kanri/');
+  MailApp.sendEmail({ to: mailTo_(), name: '講座申込み', subject: '【講座申込み 朝のお知らせ】' + parts.join('・') + '（' + Utilities.formatDate(new Date(), TZ, 'M/d') + '）', body: b.join('\n') });
 }
 
 /* ================= 管理者のページ ================= */
@@ -578,7 +725,7 @@ function adminData_() {
     sheetUrl: SpreadsheetApp.getActiveSpreadsheet().getUrl(),
     courses: readCourses_(),
     sessions: readSessions_().sort(bySession_).map(function (s) {
-      s.count = counts[s.id] || 0; s.deadline = deadline_(s); s.label = sessionLabel_(s); return s;
+      s.count = counts[s.id] || 0; s.deadline = deadline_(s); s.label = sessionLabel_(s); s.zoomFrom = s.date ? zoomTimes_(s).from : ''; return s;
     }),
     questions: readQuestions_(),
     lineOptions: lineOptions_(),
@@ -650,8 +797,9 @@ function saveSession_(s) {
   var base = {
     '講座ID': c.id, '時間': clip_(s.time, 60), '開催形式': FORMATS.indexOf(s.format) >= 0 ? s.format : 'Zoom',
     '会場': clip_(s.place, 100), '定員': cap && Number(cap) ? String(Number(cap)) : '',
-    '締切': dlKey ? dlKey.replace(/-/g, '/') : '', '補足': clip_(s.note, 500), '受付': s.open === false ? '停止' : '受付中'
+    '締切': dlKey ? dlKey.replace(/-/g, '/') : '', '補足': clip_(s.note, 500), 'Zoomのご案内': clip_(s.zoom, 1000), '受付': s.open === false ? '停止' : '受付中'
   };
+  if (sheetHead_(SHEET.session).indexOf('Zoomのご案内') < 0) addColumns_(SHEET.session, ['Zoomのご案内']);
   if (!base['時間']) throw userError_('時間を入力してください。');
   var rows = dates.map(function (d) {
     var r = {}; Object.keys(base).forEach(function (k) { r[k] = base[k]; });
@@ -727,8 +875,14 @@ function setCheck_(receipt, column, value) {
   if (!col) throw userError_('スプレッドシートに「' + column + '」の列がありません。');
   var hit = t.rows.filter(function (r) { return receipt && r['受付番号'] === receipt; });
   if (!hit.length) throw userError_('この申込みが見つかりません。画面を開き直してください。');
-  hit.forEach(function (r) { t.sheet.getRange(r._row, col).setValue(value === true); });
-  return { ok: true, data: adminData_() };
+  hit.forEach(function (r) { t.sheet.getRange(r._row, col).setValue(value === true); r[column] = value === true; });
+  var zoom = '', zoomAt = '';
+  if (column === '入金' && value === true) {
+    zoom = autoZoom_(hit[0], 'pay');
+    var z = zoomReady_(hit[0]);
+    if (zoom === 'later' && z.session) zoomAt = zoomTimes_(z.session).from;
+  }
+  return { ok: true, zoom: zoom, zoomAt: zoomAt, data: adminData_() };
 }
 
 var SETTING_KEYS = {
@@ -898,7 +1052,7 @@ function readSessions_() {
     return {
       id: r['日時ID'], courseId: r['講座ID'], date: parseDate_(r['日にち']), time: r['時間'] || '',
       format: r['開催形式'] || 'Zoom', place: r['会場'] || '', capacity: Number(r['定員']) || 0,
-      deadlineText: r['締切'] || '', note: r['補足'] || '', open: r['受付'] !== '停止'
+      deadlineText: r['締切'] || '', note: r['補足'] || '', zoom: r['Zoomのご案内'] || '', open: r['受付'] !== '停止'
     };
   });
 }
