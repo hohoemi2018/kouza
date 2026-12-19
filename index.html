@@ -235,7 +235,7 @@ const arr = v => Array.isArray(v) ? v : v ? [v] : [];
 const lineLabel = (o, c) => o === NOT_YET ? '<strong>未登録</strong><small>お申込みのあとに、登録のボタンが出ます。</small>'
   : o === NO_LINE ? `<strong>LINEは使わない</strong><small>ご連絡はメールでお送りします。${c && c.disc && c.disc.lineOnly && c.fee ? `「${esc(c.disc.name)}」の対象外となり、参加費は通常の${esc(c.fee)}です。` : ''}</small>`
   : `<strong>${esc(o)}</strong> に登録済み`;
-const field = (f, req) => { const e = errs[f.k] || '', v = st.person[f.k] || ''; return `<div class="f ${e ? 'bad' : ''}" data-err="${f.k}"><label class="lb" for="p-${f.k}">${f.t}${need(req)}</label>${f.h ? `<small>${esc(f.h)}</small>` : ''}<input id="p-${f.k}" data-f="${f.k}" autocomplete="${f.ac}" ${f.type ? `type="${f.type}" inputmode="${f.type}"` : ''} value="${esc(v)}" maxlength="${f.max || 80}" ${e ? 'aria-invalid="true"' : ''}><p class="e">${esc(e)}</p></div>`; };
+const field = (f, req) => { const e = errs[f.k] || '', v = st.person[f.k] || ''; return `<div class="f ${e ? 'bad' : ''}" data-err="${f.k}"><label class="lb" for="p-${f.k}">${f.t}${need(req)}</label>${f.h ? `<small>${esc(f.h)}</small>` : ''}<input id="p-${f.k}" data-f="${f.k}" autocomplete="${f.ac}" ${f.type === 'email' ? 'type="text" inputmode="email" autocapitalize="off" autocorrect="off" spellcheck="false"' : f.type ? `type="${f.type}" inputmode="${f.type}"` : ''} value="${esc(v)}" maxlength="${f.max || 80}" ${e ? 'aria-invalid="true"' : ''}><p class="e">${esc(e)}</p></div>`; };
 
 /* ---- 画面 ---- */
 function head(title, lead) {
@@ -303,6 +303,16 @@ const TIDY = {
   name: s => s.trim().replace(/\s+/g, ' ')
 };
 const tidy = (k, v) => (TIDY[k] || (s => s.trim()))(v || '');
+/* メールアドレス：日本語などの文字（例：最後に「に」）が入っていたら、その文字を見せて直してもらう。
+   入力欄を type="email" にすると、ブラウザが「jpに」を「xn--jp-sb4a」に変えてしまうので、ふつうの入力欄（キーボードはメール用）にしてある */
+const EMAIL_RE = /^[^@,;<>()\[\]\\"]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$/;
+function emailErr(s) {
+  const odd = [...new Set(s.replace(/[\x21-\x7e]/g, ''))].join('');
+  if (odd) return `メールアドレスに「${odd}」が入っています。消してから、半角の英数字と記号だけで入力してください。`;
+  if (/(^|[.@])xn--/i.test(s)) return 'メールアドレスの@のあとに、日本語などの文字が入っています。消してから、半角の英数字と記号だけで入力してください。';
+  if (!EMAIL_RE.test(s)) return 'メールアドレスの形をご確認ください。';
+  return '';
+}
 function checkPerson() {
   const p = st.person, e = {};
   ['name', 'kana', 'lineName', 'email'].forEach(k => p[k] = tidy(k, p[k]));
@@ -312,7 +322,7 @@ function checkPerson() {
   if (!p.email) e.email = '入力してください。';
   if (!e.kana && !/^[ぁ-ゖー・\s]+$/.test(p.kana)) e.kana = 'ひらがなで入力してください。';
   if (!data.lineOptions.includes(p.lineReg)) e.lineReg = 'どれか1つを選んでください。';
-  if (p.email && !/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(p.email)) e.email = 'メールアドレスの形をご確認ください。';
+  if (p.email) { const m = emailErr(p.email); if (m) e.email = m; }
   data.questions.forEach(q => { if (q.required && !arr(st.answers[q.column]).filter(x => String(x).trim()).length) e['q/' + q.column] = q.type === '文章' ? '入力してください。' : '選んでください。'; });
   data.questions.forEach(q => { if (q.type === '文章') return; arr(st.answers[q.column]).forEach(o => { if (q.follow[o] && mustMore(o) && !String(((st.more[q.column] || {})[o]) || '').trim()) e['m/' + q.column + '/' + o] = 'くわしく入力してください。'; }); });
   return e;

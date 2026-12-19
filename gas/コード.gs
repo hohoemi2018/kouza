@@ -317,10 +317,13 @@ function kanaKey_(s) {
   return String(s || '').normalize('NFKC').replace(/[ァ-ヶ]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 96); }).replace(/[\s・]/g, '');
 }
 
+/** メールアドレスの形（@のあとは半角の英数字とハイフン、最後は2文字以上の英字） */
+var EMAIL_RE_ = /^[^@,;<>()\[\]\\"]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$/;
+
 function cleanPerson_(p) {
   var o = {
     'お名前': clip_(p.name, 80), 'ふりがな': clip_(p.kana, 80), 'LINEのお名前': clip_(p.lineName, 80),
-    'LINEの登録': clip_(p.lineReg, 80), 'メールアドレス': clip_(p.email, 200)
+    'LINEの登録': clip_(p.lineReg, 80), 'メールアドレス': clip_(String(p.email || '').normalize('NFKC').replace(/\s/g, ''), 200)
   };
   ['お名前', 'ふりがな'].forEach(function (k) {
     if (!o[k]) throw userError_('「' + k + '」を入力してください。', 'PERSON');
@@ -329,7 +332,9 @@ function cleanPerson_(p) {
   if (o['LINEの登録'] === NO_LINE) o['LINEのお名前'] = '';
   else if (!o['LINEのお名前']) throw userError_('「LINEのお名前」を入力してください。', 'PERSON');
   if (!o['メールアドレス']) throw userError_('「メールアドレス」を入力してください。', 'PERSON');
-  if (o['メールアドレス'] && !/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(o['メールアドレス'])) throw userError_('メールアドレスをご確認ください。', 'PERSON');
+  var em = o['メールアドレス'];
+  if (/[^\x21-\x7e]/.test(em) || /(^|[.@])xn--/i.test(em)) throw userError_('メールアドレスに日本語などの文字が入っています。半角の英数字と記号だけで入力してください。', 'PERSON');
+  if (!EMAIL_RE_.test(em)) throw userError_('メールアドレスをご確認ください。', 'PERSON');
   return o;
 }
 
