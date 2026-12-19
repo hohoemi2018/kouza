@@ -151,10 +151,14 @@ function route_(req) {
 /* ================= 受講生のページ ================= */
 
 function publicData_() {
-  var cache = CacheService.getScriptCache();
-  var hit = cache.get('public');
+  var hit = CacheService.getScriptCache().get('public');
   if (hit) return JSON.parse(hit);
+  return buildPublic_();
+}
 
+/** 受講生の画面に出す講座と日時を作って、10分とっておく（5分ごとの tick と、申込み・管理者の保存のあとに作り直す） */
+function buildPublic_() {
+  var cache = CacheService.getScriptCache();
   var counts = countBySession_(), now = nowKey_(), sessions = readSessions_();
   var data = {
     doneMessage: setting_('完了画面のメッセージ'),
@@ -178,7 +182,7 @@ function publicData_() {
     })
   };
   var json = JSON.stringify(data);
-  if (json.length < 90000) cache.put('public', json, 60);
+  if (json.length < 90000) cache.put('public', json, 600);
   return data;
 }
 
@@ -583,12 +587,18 @@ function sendDueZoom_() {
   return sent;
 }
 
-/** 1時間ごと（時間で動くトリガー）：開始の24時間前になった講座の、入金ずみの方にZoomのご案内を送る */
-function hourlyZoom() {
+/**
+ * 5分ごと（時間で動くトリガー）
+ * ① 受講生の画面に出す講座と日時を作り直しておく（申込みの画面が早く開くように。アプリも起きた状態になる）
+ * ② 開始の24時間前になった講座の、入金ずみの方にZoomのご案内を送る
+ */
+function tick() {
+  try { buildPublic_(); } catch (err) { console.error(err && err.stack || err); }
   var lock = LockService.getScriptLock();
   if (!lock.tryLock(25000)) return;
   try { sendDueZoom_(); } finally { lock.releaseLock(); }
 }
+function hourlyZoom() { tick(); }
 
 /** 管理者ページの「Zoomのご案内を送る」（もう一度送るときも） */
 function sendZoomByAdmin_(receipt) {

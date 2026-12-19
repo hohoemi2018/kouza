@@ -11,7 +11,20 @@
 <meta property="og:locale" content="ja_JP">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://script.google.com" crossorigin>
+<link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet"></noscript>
+<script src="config.js"></script>
+<script>
+/* はやく開くために：講座と日時の読み込みを、画面の準備と同時に始める（失敗しても、あとでもう一度読み込む） */
+try {
+  var Y = window.YOYAKU || {};
+  if (Y.api && !Y.demo) window.__kouzaFirst = fetch(Y.api, { method: 'POST', body: '{"action":"list"}' })
+    .then(function (r) { return r.json(); })
+    .catch(function (e) { return { ok: false, why: (e && (e.name + ' ' + (e.message || ''))) || 'error' }; });
+} catch (e) { }
+</script>
 <style>
 /* 色と文字は「コース選びナビ」「講座 予約申込み」とそろえています */
 :root{color-scheme:light dark;--bg:light-dark(#F8F2E7,#1D1915);--card:light-dark(#FFFDF8,#28221D);--ink:light-dark(#4A3628,#F2E7DA);--mute:light-dark(#76655A,#C2B2A2);--line:light-dark(#E6D9C4,#41372E);--pri:light-dark(#7A4E37,#E3AE8A);--priInk:light-dark(#FFFFFF,#2A1C12);--soft:light-dark(#F2E8D8,#332B24);--hi:light-dark(#FFF4DC,#3A2F22);--err:light-dark(#B3261E,#FFB4A9);--errbg:light-dark(#FCE8E4,#4A2521);--sh:0 1px 2px rgba(90,60,30,.08),0 8px 22px rgba(90,60,30,.08);
@@ -151,7 +164,6 @@ footer a{color:inherit}
   window.addEventListener('unhandledrejection', function (e) { var r = e.reason; stuck((r && r.message) || String(r)); });
 })();
 </script>
-<script src="config.js"></script>
 <script>
 {
 const $ = id => document.getElementById(id), main = $('main');
@@ -464,12 +476,36 @@ async function lookUp() {
 }
 
 /* ---- はじまり ---- */
+/* 前に開いたときの講座と日時を、この端末に残しておく。次に開いたときは、まずそれをすぐ出して、うしろで新しい情報に入れかえる */
+const SNAP = 'hohoemi-kouza-list', SNAP_DAYS = 3;
+const readSnap = () => { try { const o = JSON.parse(localStorage.getItem(SNAP)); return o && o.data && Date.now() - (o.savedAt || 0) < SNAP_DAYS * 864e5 ? o.data : null; } catch (e) { return null; } };
+const saveSnap = d => { try { localStorage.setItem(SNAP, JSON.stringify({ savedAt: Date.now(), data: d })); } catch (e) { } };
+let view = '';
+function useData(d) {
+  data = d;
+  if (!chosen()) { st.courseId = course(st.courseId) ? st.courseId : ''; st.sessionId = ''; st.step = 0; }
+  if (!data.lineOptions.includes(st.person.lineReg)) delete st.person.lineReg;
+}
+function show() {
+  if (new URLSearchParams(location.search).has('kakunin')) { view = 'check'; return showCheck(); }
+  let done = null; try { done = JSON.parse(sessionStorage.getItem(DONE)); } catch (e) { }
+  if (done && done.receipt) { view = 'done'; return finish(done); }
+  if (!data.courses.length) { view = 'empty'; $('bar').hidden = true; main.innerHTML = '<h1>講座のお申込み</h1><p class="lead">ただいま受付中の講座はありません。</p>' + mineCard(); return; }
+  view = 'list'; draw(); try { history.replaceState({ step: st.step }, ''); } catch (e) { }
+}
 async function load(quiet) {
-  let r;
-  let why = '';
-  try { r = await api({ action: 'list' }); } catch (e) { why = (e && (e.name + ' ' + (e.message || ''))) || 'error'; r = { ok: false, message: '講座と日時を読み込めませんでした。電波のよいところで、もう一度お試しください。' }; }
+  let r, why = '';
+  const snap = quiet ? null : readSnap();
+  if (snap) { try { useData(snap); show(); } catch (e) { view = ''; } }
+  try {
+    const first = window.__kouzaFirst; window.__kouzaFirst = null;
+    r = first && !quiet ? await first : await api({ action: 'list' });
+    if (r && r.why) why = r.why;
+    if (!r || (!r.ok && !r.message)) r = { ok: false };
+  } catch (e) { why = (e && (e.name + ' ' + (e.message || ''))) || 'error'; r = { ok: false }; }
   if (!r.ok) {
-    if (quiet) return;
+    if (!r.message) r.message = '講座と日時を読み込めませんでした。電波のよいところで、もう一度お試しください。';
+    if (quiet || view) return;   // 前の情報を出しているときは、そのまま
     $('bar').hidden = true;
     const inLine = / Line\//i.test(navigator.userAgent), u = location.href.split('#')[0], ext = u + (u.includes('?') ? '&' : '?') + 'openExternalBrowser=1';
     main.innerHTML = `<h1>講座のお申込み</h1><div class="alert" role="alert" style="margin-top:16px">${esc(r.message)}</div>
@@ -478,15 +514,13 @@ async function load(quiet) {
     ${why ? `<p class="small" style="margin-top:16px">（${esc(why.slice(0, 120))}／${inLine ? 'LINEの中' : 'ブラウザ'}）</p>` : ''}`;
     $('retry').onclick = () => load(); return;
   }
-  data = r.data;
-  if (!chosen()) { st.courseId = course(st.courseId) ? st.courseId : ''; st.sessionId = ''; st.step = 0; }
-  if (!data.lineOptions.includes(st.person.lineReg)) delete st.person.lineReg;
+  saveSnap(r.data);
+  const changed = !snap || JSON.stringify(snap) !== JSON.stringify(r.data), step = st.step;
+  useData(r.data);
   if (quiet) return;
-  if (new URLSearchParams(location.search).has('kakunin')) return showCheck();
-  let done = null; try { done = JSON.parse(sessionStorage.getItem(DONE)); } catch (e) { }
-  if (done && done.receipt) return finish(done);
-  if (!data.courses.length) { $('bar').hidden = true; main.innerHTML = '<h1>講座のお申込み</h1><p class="lead">ただいま受付中の講座はありません。</p>' + mineCard(); return; }
-  draw(); try { history.replaceState({ step: st.step }, ''); } catch (e) { }
+  if (!view) return show();
+  // 前の情報を出していて、新しい情報とちがったら、講座を選ぶ画面だけ入れかえる（入力中の画面はそのまま）
+  if (changed && ((view === 'list' && (st.step === 0 || st.step !== step)) || view === 'empty')) { const y = scrollY; show(); if (st.step === step) scrollTo(0, y); }
 }
 load();
 }
